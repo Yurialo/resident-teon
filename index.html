@@ -6,7 +6,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#070a10" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c1220'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-family='Arial Black' fill='%23d44f32'%3ET%3C/text%3E%3C/svg%3E" />
-  <title>Resident-Teon — Build 31 (Volume 2)</title>
+  <title>Resident-Teon — Build 33 (Volume 2)</title>
   <style>
 * {
   box-sizing: border-box;
@@ -267,7 +267,7 @@ body {
   flex-direction: column;
   align-items: flex-end;
   gap: 8px;
-  pointer-events: auto;
+  pointer-events: none;
   touch-action: none;
 }
 
@@ -287,6 +287,8 @@ body {
   border-color: rgba(240, 134, 72, 0.72);
   background: rgba(34, 18, 12, 0.86);
   color: #ffcba8;
+  pointer-events: auto;
+  touch-action: none;
 }
 
 .hud-btn-weapon[hidden] {
@@ -304,6 +306,8 @@ body {
   padding: 5px 10px;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(4px);
+  pointer-events: auto;
+  touch-action: none;
 }
 
 .ammo-hud.is-shotgun {
@@ -387,6 +391,7 @@ body {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
+  pointer-events: auto;
   touch-action: none;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(4px);
@@ -2305,11 +2310,150 @@ body {
   }
 }
 
+/* Build 32/33 — Full 13-Button Customizable HUD Editor (DEFAULT / GAME BOY / PERSONALIZZATA) */
+.joy-zone.is-hud-custom .joy-base {
+  width: var(--joy-size, 122px);
+  height: var(--joy-size, 122px);
+}
+.joy-zone.is-hud-custom .joy-knob {
+  width: calc(var(--joy-size, 122px) * 0.426);
+  height: calc(var(--joy-size, 122px) * 0.426);
+}
+.hud-btn.is-hud-custom,
+#btn-info.is-hud-custom {
+  touch-action: none;
+}
+body.hud-editor-open .hud-layer,
+body.hud-editor-open .combat-zone {
+  z-index: 58 !important;
+  opacity: 1;
+  pointer-events: none;
+}
+body.hud-editor-open .phase-badge,
+body.hud-editor-open #hud-hp,
+body.hud-editor-open #hud-zombies,
+body.hud-editor-open #hud-info,
+body.hud-editor-open .hud-bottom {
+  opacity: 0.22;
+  pointer-events: none;
+}
+body.hud-editor-open .joy-zone,
+body.hud-editor-open #btn-fire,
+body.hud-editor-open #btn-aim,
+body.hud-editor-open #hud-ammo-box,
+body.hud-editor-open #btn-weapon,
+body.hud-editor-open #btn-action,
+body.hud-editor-open #btn-bag,
+body.hud-editor-open #btn-map,
+body.hud-editor-open #btn-pov,
+body.hud-editor-open #btn-camera,
+body.hud-editor-open #btn-pause,
+body.hud-editor-open #btn-fullscreen,
+body.hud-editor-open #btn-info {
+  z-index: 58 !important;
+  opacity: 1 !important;
+  animation: none !important;
+  cursor: grab;
+  pointer-events: auto !important;
+}
+body.hud-editor-open .hud-editor-selected {
+  outline: 2.5px dashed #ffd166 !important;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.24), 0 6px 22px rgba(0, 0, 0, 0.65) !important;
+}
+.hud-editor-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 54;
+  background-color: rgba(4, 8, 16, 0.64);
+  background-image:
+    linear-gradient(rgba(160, 190, 225, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(160, 190, 225, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+  touch-action: none;
+}
+.hud-editor-bar {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 65;
+  width: min(440px, calc(100vw - 16px));
+  background: rgba(8, 14, 24, 0.95);
+  border: 1px solid rgba(255, 209, 102, 0.58);
+  border-radius: 10px;
+  padding: 8px 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  touch-action: none;
+}
+.hud-editor-bar.is-bottom {
+  top: auto;
+  bottom: max(10px, env(safe-area-inset-bottom));
+}
+.hud-ed-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+.hud-ed-mode {
+  background: rgba(40, 88, 132, 0.55);
+  border: 1px solid rgba(110, 180, 240, 0.45);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-weight: 800;
+  color: #cbe6ff;
+}
+.hud-ed-sel {
+  flex: 1;
+  text-align: center;
+  font-weight: 800;
+  color: #ffd884;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-ed-scale-val {
+  min-width: 34px;
+  text-align: right;
+  font-weight: 800;
+  color: #e6f2ff;
+}
+.hud-ed-flip {
+  min-width: 0 !important;
+  min-height: 24px !important;
+  padding: 2px 7px !important;
+  font-size: 8.5px !important;
+}
+.hud-ed-slider {
+  margin: 0;
+}
+.hud-ed-presets,
+.hud-ed-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.hud-ed-presets .hud-btn,
+.hud-ed-actions .hud-btn {
+  min-width: 0;
+  min-height: 30px;
+  padding: 4px 4px;
+  font-size: 8.5px;
+}
+
   </style>
 </head>
 <body>
   <div id="app">
-    <canvas id="gl-canvas" aria-label="Scena 3D Resident-Teon Build 31"></canvas>
+    <canvas id="gl-canvas" aria-label="Scena 3D Resident-Teon Build 33"></canvas>
     <div id="fp-weapon-layer" class="fp-weapon-layer" data-weapon="pistol" hidden aria-hidden="true">
       <div id="fp-muzzle-flash" class="fp-muzzle-flash" hidden></div>
       <img id="fp-weapon-img" class="fp-weapon-img" alt="" draggable="false" />
@@ -2323,7 +2467,7 @@ body {
       <div class="hud-top">
         <div class="hud-left-col">
           <div class="phase-badge">
-            <strong>RESIDENT-TEON · BUILD 31</strong>
+            <strong>RESIDENT-TEON · BUILD 33</strong>
             <span id="hud-zone">RACCOON CITY</span>
           </div>
           <div class="status-strip">
@@ -2346,7 +2490,7 @@ body {
       </div>
       <div id="hud-toast" class="hud-toast" role="status" aria-live="polite" hidden></div>
       <div class="hud-bottom">
-        <div id="hud-hint" class="phase-hint">Resident-Teon Build 31 · V: 3P/1P · M: Mappa · P: Pausa</div>
+        <div id="hud-hint" class="phase-hint">Resident-Teon Build 33 · V: 3P/1P · M: Mappa · P: Pausa</div>
       </div>
     </div>
 
@@ -2409,7 +2553,7 @@ body {
     <div id="death-overlay" class="death-overlay" role="dialog" aria-label="Game Over" hidden>
       <div class="death-card">
         <div class="death-title">SEI MORTO</div>
-        <p class="death-sub">Raccoon City · Build 31</p>
+        <p class="death-sub">Raccoon City · Build 33</p>
         <button id="btn-retry" class="hud-btn btn-retry" type="button">RIPROVA</button>
       </div>
     </div>
@@ -22117,6 +22261,649 @@ window.TeonInventory = (function () {
 })();
 
 
+/* === src/hud_editor.js === */
+/* TEON Build 33 — Full Customizable HUD Controls Editor (Overlay Android style).
+ * Allows dragging & resizing ALL 13 HUD controls independently with strict viewport safety clamping:
+ *   Gameplay (6): JOYSTICK, SPARA, MIRA, MUNIZIONI/RICARICA, CAMBIA ARMA, TASTO AZIONE
+ *   Top HUD  (7): ZAINO, MAPPA, 3P/1P, CAMERA, PAUSA, FULL, INFO (i)
+ * Stores separate Portrait (verticale) & Landscape (orizzontale) profiles in
+ * localStorage ("resident-teon-settings-v1") with 3 switchable configurations:
+ *   DEFAULT | GAME BOY | PERSONALIZZATA (never lost when trying Default or Game Boy!)
+ * Plus automatic switch on orientation change and movable editor bar (ALTO <-> BASSO).
+ */
+window.TeonHudEditor = (function () {
+  "use strict";
+
+  const MIN_SCALE = 0.65;
+  const MAX_SCALE = 1.60;
+
+  const ITEMS = [
+    { id: "joy",    selector: ".joy-zone",       label: "JOYSTICK",             minW: 80,  minH: 80,  z: 20 },
+    { id: "fire",   selector: "#btn-fire",       label: "SPARA",                minW: 60,  minH: 60,  z: 22 },
+    { id: "aim",    selector: "#btn-aim",        label: "MIRA",                 minW: 52,  minH: 52,  z: 22 },
+    { id: "ammo",   selector: "#hud-ammo-box",   label: "MUNIZIONI / RICARICA", minW: 96,  minH: 38,  z: 22 },
+    { id: "weapon", selector: "#btn-weapon",     label: "CAMBIA ARMA",          minW: 68,  minH: 32,  z: 22 },
+    { id: "action", selector: "#btn-action",     label: "TASTO AZIONE",         minW: 110, minH: 40,  z: 26 },
+    { id: "bag",    selector: "#btn-bag",        label: "ZAINO",                minW: 44,  minH: 30,  z: 24 },
+    { id: "map",    selector: "#btn-map",        label: "MAPPA",                minW: 44,  minH: 30,  z: 24 },
+    { id: "pov",    selector: "#btn-pov",        label: "VISUALE 3P / 1P",      minW: 38,  minH: 30,  z: 24 },
+    { id: "camera", selector: "#btn-camera",     label: "CAMERA",               minW: 48,  minH: 30,  z: 24 },
+    { id: "pause",  selector: "#btn-pause",      label: "PAUSA",                minW: 44,  minH: 30,  z: 24 },
+    { id: "full",   selector: "#btn-fullscreen", label: "FULLSCREEN",           minW: 44,  minH: 30,  z: 24 },
+    { id: "info",   selector: "#btn-info",       label: "INFO MISSIONE (i)",    minW: 26,  minH: 26,  z: 24 },
+  ];
+
+  const PRESET_GAMEBOY_PORTRAIT = {
+    joy:    { x: 0.22, y: 0.81, s: 1.08 },
+    fire:   { x: 0.83, y: 0.77, s: 1.08 },
+    aim:    { x: 0.62, y: 0.87, s: 0.96 },
+    ammo:   { x: 0.76, y: 0.65, s: 0.90 },
+    weapon: { x: 0.20, y: 0.65, s: 0.95 },
+    action: { x: 0.50, y: 0.93, s: 0.80 },
+  };
+
+  const PRESET_GAMEBOY_LANDSCAPE = {
+    joy:    { x: 0.12, y: 0.77, s: 1.00 },
+    fire:   { x: 0.90, y: 0.77, s: 1.05 },
+    aim:    { x: 0.78, y: 0.84, s: 0.94 },
+    ammo:   { x: 0.86, y: 0.55, s: 0.90 },
+    weapon: { x: 0.86, y: 0.63, s: 0.92 },
+    action: { x: 0.50, y: 0.89, s: 0.82 },
+  };
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function getOrientation() {
+    return window.innerHeight > window.innerWidth ? "portrait" : "landscape";
+  }
+
+  function cloneObj(o) {
+    return o ? JSON.parse(JSON.stringify(o)) : null;
+  }
+
+  function makeEmptySlot() {
+    return { activePreset: "default", custom: null };
+  }
+
+  function sanitizeProfile(p) {
+    if (!p || typeof p !== "object") return null;
+    const out = {};
+    let hasAny = false;
+    for (let i = 0; i < ITEMS.length; i++) {
+      const id = ITEMS[i].id;
+      const entry = p[id];
+      if (!entry || typeof entry !== "object") continue;
+      const x = Number(entry.x);
+      const y = Number(entry.y);
+      const s = Number(entry.s);
+      if (!isFinite(x) || !isFinite(y)) continue;
+      out[id] = {
+        x: clamp(Math.round(x * 1000) / 1000, 0.02, 0.98),
+        y: clamp(Math.round(y * 1000) / 1000, 0.02, 0.98),
+        s: isFinite(s) ? clamp(Math.round(s * 100) / 100, MIN_SCALE, MAX_SCALE) : 1.0,
+      };
+      hasAny = true;
+    }
+    return hasAny ? out : null;
+  }
+
+  function sanitizeSlot(rawSlot) {
+    if (!rawSlot || typeof rawSlot !== "object") return makeEmptySlot();
+    // Migrate legacy Build 32 flat map ({ joy: {...}, fire: {...} }) -> { activePreset: "custom", custom: ... }
+    if (typeof rawSlot.activePreset !== "string" && rawSlot.custom === undefined) {
+      const migrated = sanitizeProfile(rawSlot);
+      return migrated ? { activePreset: "custom", custom: migrated } : makeEmptySlot();
+    }
+    const preset = rawSlot.activePreset === "gameboy" || rawSlot.activePreset === "custom"
+      ? rawSlot.activePreset
+      : "default";
+    const custom = sanitizeProfile(rawSlot.custom);
+    return {
+      activePreset: preset === "custom" && !custom ? "default" : preset,
+      custom,
+    };
+  }
+
+  function sanitizeLayout(raw) {
+    if (!raw || typeof raw !== "object") {
+      return { portrait: makeEmptySlot(), landscape: makeEmptySlot() };
+    }
+    return {
+      portrait: sanitizeSlot(raw.portrait),
+      landscape: sanitizeSlot(raw.landscape),
+    };
+  }
+
+  function getEffectiveProfile(slot, mode) {
+    if (!slot) return null;
+    if (slot.activePreset === "gameboy") {
+      return mode === "portrait" ? PRESET_GAMEBOY_PORTRAIT : PRESET_GAMEBOY_LANDSCAPE;
+    }
+    if (slot.activePreset === "custom") {
+      return slot.custom || null;
+    }
+    return null;
+  }
+
+  function getEl(item) {
+    return document.querySelector(item.selector);
+  }
+
+  function clearItemStyle(el) {
+    if (!el) return;
+    el.classList.remove("is-hud-custom");
+    el.style.removeProperty("--joy-size");
+    el.style.left = "";
+    el.style.top = "";
+    el.style.right = "";
+    el.style.bottom = "";
+    el.style.position = "";
+    el.style.transform = "";
+    el.style.zIndex = "";
+  }
+
+  let activeLayout = sanitizeLayout(null);
+  let editorOpen = false;
+  let draftLayout = null;
+  let originalLayout = null;
+  let selectedId = "fire";
+  let barAtBottom = false;
+  let lastOrientation = getOrientation();
+  let editorCallbacks = null;
+  let backdropEl = null;
+  let barEl = null;
+  let savedVis = null;
+  let dragState = null; // { id, ptrId, offsetX, offsetY }
+
+  function applyProfile(profile, mode) {
+    const m = mode || getOrientation();
+    const vw = Math.max(240, window.innerWidth || 360);
+    const vh = Math.max(240, window.innerHeight || 640);
+
+    for (let i = 0; i < ITEMS.length; i++) {
+      const item = ITEMS[i];
+      const el = getEl(item);
+      if (!el) continue;
+      const cfg = profile && profile[item.id];
+      if (!cfg) {
+        clearItemStyle(el);
+        continue;
+      }
+
+      const s = clamp(Number(cfg.s) || 1.0, MIN_SCALE, MAX_SCALE);
+      el.classList.add("is-hud-custom");
+
+      if (item.id === "joy") {
+        const basePx = m === "portrait" ? 116 : 122;
+        const sizePx = Math.round(basePx * s);
+        const half = sizePx * 0.5;
+        const cx = clamp(cfg.x * vw, half + 6, Math.max(half + 6, vw - half - 6));
+        const cy = clamp(cfg.y * vh, half + 6, Math.max(half + 6, vh - half - 14));
+        el.style.setProperty("--joy-size", sizePx + "px");
+        el.style.position = "fixed";
+        el.style.left = Math.round(cx) + "px";
+        el.style.top = Math.round(cy) + "px";
+        el.style.right = "auto";
+        el.style.bottom = "auto";
+        el.style.transform = "translate(-50%, -50%)";
+        el.style.zIndex = editorOpen ? "58" : String(item.z);
+      } else {
+        el.style.position = "fixed";
+        el.style.right = "auto";
+        el.style.bottom = "auto";
+        el.style.transform = "translate(-50%, -50%) scale(" + s.toFixed(2) + ")";
+        el.style.zIndex = editorOpen ? "58" : String(item.z);
+
+        const rawW = el.offsetWidth || item.minW;
+        const rawH = el.offsetHeight || item.minH;
+        const halfW = (rawW * s) * 0.5;
+        const halfH = (rawH * s) * 0.5;
+        const cx = clamp(cfg.x * vw, halfW + 6, Math.max(halfW + 6, vw - halfW - 6));
+        const cy = clamp(cfg.y * vh, halfH + 6, Math.max(halfH + 6, vh - halfH - 6));
+        el.style.left = Math.round(cx) + "px";
+        el.style.top = Math.round(cy) + "px";
+      }
+    }
+  }
+
+  function applyCurrent() {
+    const mode = getOrientation();
+    lastOrientation = mode;
+    const src = editorOpen && draftLayout ? draftLayout : activeLayout;
+    const slot = src ? src[mode] : null;
+    applyProfile(getEffectiveProfile(slot, mode), mode);
+    if (editorOpen) syncEditorUi();
+  }
+
+  function setLayout(raw) {
+    activeLayout = sanitizeLayout(raw);
+    if (!editorOpen) applyCurrent();
+  }
+
+  function snapshotCurrentDomProfile(existingProfile) {
+    const vw = Math.max(240, window.innerWidth || 360);
+    const vh = Math.max(240, window.innerHeight || 640);
+    const snap = {};
+    for (let i = 0; i < ITEMS.length; i++) {
+      const item = ITEMS[i];
+      const el = getEl(item);
+      const prevScale = existingProfile && existingProfile[item.id] ? existingProfile[item.id].s : 1.0;
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        snap[item.id] = {
+          x: clamp(Math.round(((r.left + r.width * 0.5) / vw) * 1000) / 1000, 0.02, 0.98),
+          y: clamp(Math.round(((r.top + r.height * 0.5) / vh) * 1000) / 1000, 0.02, 0.98),
+          s: clamp(Number(prevScale) || 1.0, MIN_SCALE, MAX_SCALE),
+        };
+      } else {
+        snap[item.id] = { x: 0.5, y: 0.5, s: 1.0 };
+      }
+    }
+    return snap;
+  }
+
+  function ensureCustomForEdit(mode) {
+    const slot = draftLayout[mode];
+    if (slot.activePreset !== "custom" || !slot.custom) {
+      const baseEff = getEffectiveProfile(slot, mode);
+      slot.custom = snapshotCurrentDomProfile(baseEff);
+      slot.activePreset = "custom";
+    }
+    return slot.custom;
+  }
+
+  function getItemById(id) {
+    for (let i = 0; i < ITEMS.length; i++) {
+      if (ITEMS[i].id === id) return ITEMS[i];
+    }
+    return ITEMS[0];
+  }
+
+  function highlightSelected() {
+    for (let i = 0; i < ITEMS.length; i++) {
+      const el = getEl(ITEMS[i]);
+      if (!el) continue;
+      el.classList.toggle("hud-editor-selected", editorOpen && ITEMS[i].id === selectedId);
+    }
+  }
+
+  function syncEditorUi() {
+    if (!barEl || !editorOpen) return;
+    const mode = getOrientation();
+    const slot = draftLayout[mode];
+    const eff = getEffectiveProfile(slot, mode);
+
+    const modeBadge = barEl.querySelector("#hud-ed-mode");
+    const selLabel = barEl.querySelector("#hud-ed-sel");
+    const slider = barEl.querySelector("#hud-ed-scale");
+    const scaleVal = barEl.querySelector("#hud-ed-scale-val");
+    const btnDef = barEl.querySelector("#hud-ed-def");
+    const btnGb = barEl.querySelector("#hud-ed-gb");
+    const btnCust = barEl.querySelector("#hud-ed-custom");
+    const btnFlip = barEl.querySelector("#hud-ed-flip");
+
+    if (modeBadge) modeBadge.textContent = mode === "portrait" ? "VERTICALE" : "ORIZZONTALE";
+    const item = getItemById(selectedId);
+    if (selLabel) selLabel.textContent = item.label;
+    const s = eff && eff[selectedId] ? eff[selectedId].s : 1.0;
+    if (slider) slider.value = String(Math.round(s * 100));
+    if (scaleVal) scaleVal.textContent = Math.round(s * 100) + "%";
+
+    if (btnDef) btnDef.classList.toggle("is-active", slot.activePreset === "default");
+    if (btnGb) btnGb.classList.toggle("is-active", slot.activePreset === "gameboy");
+    if (btnCust) btnCust.classList.toggle("is-active", slot.activePreset === "custom");
+    if (btnFlip) btnFlip.textContent = barAtBottom ? "▲ ALTO" : "▼ BASSO";
+    barEl.classList.toggle("is-bottom", barAtBottom);
+
+    highlightSelected();
+  }
+
+  function matchControlFromTarget(target) {
+    if (!target || !target.closest) return null;
+    for (let i = ITEMS.length - 1; i >= 0; i--) {
+      const item = ITEMS[i];
+      if (target.closest(item.selector)) return item;
+    }
+    return null;
+  }
+
+  function onCaptureStart(e) {
+    if (!editorOpen) return;
+    if (barEl && e.target && barEl.contains(e.target)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const item = matchControlFromTarget(e.target);
+    if (!item) return;
+
+    const pt = e.changedTouches ? e.changedTouches[0] : e;
+    if (!pt) return;
+    const el = getEl(item);
+    const r = el.getBoundingClientRect();
+
+    selectedId = item.id;
+    dragState = {
+      id: item.id,
+      ptrId: e.pointerId !== undefined ? e.pointerId : (pt.identifier !== undefined ? pt.identifier : "m"),
+      startClientX: pt.clientX,
+      startClientY: pt.clientY,
+      moved: false,
+      offsetX: (r.left + r.width * 0.5) - pt.clientX,
+      offsetY: (r.top + r.height * 0.5) - pt.clientY,
+    };
+    syncEditorUi();
+  }
+
+  function onCaptureMove(e) {
+    if (!editorOpen) return;
+    if (barEl && e.target && barEl.contains(e.target)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (!dragState) return;
+
+    let pt = null;
+    if (e.changedTouches) {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === dragState.ptrId) {
+          pt = e.changedTouches[i];
+          break;
+        }
+      }
+      if (!pt) return;
+    } else {
+      if (e.pointerId !== undefined && dragState.ptrId !== "m" && e.pointerId !== dragState.ptrId) return;
+      pt = e;
+    }
+
+    if (!dragState.moved) {
+      if (Math.hypot(pt.clientX - dragState.startClientX, pt.clientY - dragState.startClientY) < 4) return;
+      dragState.moved = true;
+    }
+
+    const mode = getOrientation();
+    const prof = ensureCustomForEdit(mode);
+    const vw = Math.max(240, window.innerWidth || 360);
+    const vh = Math.max(240, window.innerHeight || 640);
+    const nx = clamp((pt.clientX + dragState.offsetX) / vw, 0.02, 0.98);
+    const ny = clamp((pt.clientY + dragState.offsetY) / vh, 0.02, 0.98);
+    if (!prof[dragState.id]) prof[dragState.id] = { x: nx, y: ny, s: 1.0 };
+    prof[dragState.id].x = Math.round(nx * 1000) / 1000;
+    prof[dragState.id].y = Math.round(ny * 1000) / 1000;
+    applyProfile(prof, mode);
+    syncEditorUi();
+  }
+
+  function onCaptureEnd(e) {
+    if (!editorOpen) return;
+    if (barEl && e.target && barEl.contains(e.target)) return;
+    e.stopImmediatePropagation();
+    if (!dragState) return;
+    if (e.changedTouches) {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === dragState.ptrId) {
+          dragState = null;
+          break;
+        }
+      }
+    } else {
+      dragState = null;
+    }
+  }
+
+  function blockEvent(e) {
+    if (!editorOpen) return;
+    if (barEl && e.target && barEl.contains(e.target)) return;
+    e.stopImmediatePropagation();
+  }
+
+  function attachCaptureListeners() {
+    document.addEventListener("pointerdown", onCaptureStart, { capture: true, passive: false });
+    document.addEventListener("pointermove", onCaptureMove, { capture: true, passive: false });
+    document.addEventListener("pointerup", onCaptureEnd, { capture: true, passive: false });
+    document.addEventListener("pointercancel", onCaptureEnd, { capture: true, passive: false });
+    document.addEventListener("touchstart", onCaptureStart, { capture: true, passive: false });
+    document.addEventListener("touchmove", onCaptureMove, { capture: true, passive: false });
+    document.addEventListener("touchend", onCaptureEnd, { capture: true, passive: false });
+    document.addEventListener("touchcancel", onCaptureEnd, { capture: true, passive: false });
+    document.addEventListener("mousedown", blockEvent, { capture: true });
+    document.addEventListener("click", blockEvent, { capture: true });
+  }
+
+  function detachCaptureListeners() {
+    document.removeEventListener("pointerdown", onCaptureStart, { capture: true });
+    document.removeEventListener("pointermove", onCaptureMove, { capture: true });
+    document.removeEventListener("pointerup", onCaptureEnd, { capture: true });
+    document.removeEventListener("pointercancel", onCaptureEnd, { capture: true });
+    document.removeEventListener("touchstart", onCaptureStart, { capture: true });
+    document.removeEventListener("touchmove", onCaptureMove, { capture: true });
+    document.removeEventListener("touchend", onCaptureEnd, { capture: true });
+    document.removeEventListener("touchcancel", onCaptureEnd, { capture: true });
+    document.removeEventListener("mousedown", blockEvent, { capture: true });
+    document.removeEventListener("click", blockEvent, { capture: true });
+  }
+
+  function restoreVisibility() {
+    if (!savedVis) return;
+    if (savedVis.hudLayer) savedVis.hudLayer.style.display = savedVis.hudDisplay;
+    if (savedVis.joyZone) savedVis.joyZone.style.display = savedVis.joyDisplay;
+    if (savedVis.combatZone) savedVis.combatZone.style.display = savedVis.combatDisplay;
+    if (savedVis.btnAction) {
+      savedVis.btnAction.hidden = savedVis.actionHidden;
+      savedVis.btnAction.textContent = savedVis.actionText;
+    }
+    if (savedVis.btnWeapon) savedVis.btnWeapon.hidden = savedVis.weaponHidden;
+    if (savedVis.btnReload) savedVis.btnReload.hidden = savedVis.reloadHidden;
+    savedVis = null;
+  }
+
+  function closeEditor(saveFlag) {
+    if (!editorOpen) return;
+    editorOpen = false;
+    dragState = null;
+    detachCaptureListeners();
+    document.body.classList.remove("hud-editor-open");
+    for (let i = 0; i < ITEMS.length; i++) {
+      const el = getEl(ITEMS[i]);
+      if (el) el.classList.remove("hud-editor-selected");
+    }
+    if (backdropEl && backdropEl.parentNode) backdropEl.parentNode.removeChild(backdropEl);
+    if (barEl && barEl.parentNode) barEl.parentNode.removeChild(barEl);
+    backdropEl = null;
+    barEl = null;
+
+    restoreVisibility();
+
+    const cb = editorCallbacks || {};
+    editorCallbacks = null;
+
+    if (saveFlag) {
+      activeLayout = sanitizeLayout(draftLayout);
+      draftLayout = null;
+      originalLayout = null;
+      applyCurrent();
+      if (cb.audio) cb.audio.playMenuClick();
+      if (cb.onSave) cb.onSave(cloneObj(activeLayout));
+    } else {
+      activeLayout = sanitizeLayout(originalLayout);
+      draftLayout = null;
+      originalLayout = null;
+      applyCurrent();
+      if (cb.audio) cb.audio.playMenuClose();
+      if (cb.onCancel) cb.onCancel();
+    }
+  }
+
+  function open(currentLayout, callbacks) {
+    if (editorOpen) return;
+    editorCallbacks = callbacks || {};
+    originalLayout = sanitizeLayout(currentLayout || activeLayout);
+    draftLayout = cloneObj(originalLayout);
+    selectedId = "fire";
+    barAtBottom = false;
+
+    const hudLayer = document.querySelector(".hud-layer");
+    const joyZone = document.querySelector(".joy-zone");
+    const combatZone = document.querySelector(".combat-zone");
+    const btnAction = document.getElementById("btn-action");
+    const btnWeapon = document.getElementById("btn-weapon");
+    const btnReload = document.getElementById("btn-reload");
+
+    savedVis = {
+      hudLayer,
+      hudDisplay: hudLayer ? hudLayer.style.display : "",
+      joyZone,
+      joyDisplay: joyZone ? joyZone.style.display : "",
+      combatZone,
+      combatDisplay: combatZone ? combatZone.style.display : "",
+      btnAction,
+      actionHidden: btnAction ? btnAction.hidden : true,
+      actionText: btnAction ? btnAction.textContent : "AZIONE",
+      btnWeapon,
+      weaponHidden: btnWeapon ? btnWeapon.hidden : true,
+      btnReload,
+      reloadHidden: btnReload ? btnReload.hidden : true,
+    };
+
+    if (hudLayer) hudLayer.style.display = "";
+    if (joyZone) joyZone.style.display = "";
+    if (combatZone) combatZone.style.display = "";
+    if (btnAction) {
+      btnAction.hidden = false;
+      if (!btnAction.textContent) btnAction.textContent = "AZIONE";
+    }
+    if (btnWeapon) btnWeapon.hidden = false;
+    if (btnReload) btnReload.hidden = false;
+
+    editorOpen = true;
+    document.body.classList.add("hud-editor-open");
+
+    const mode = getOrientation();
+    lastOrientation = mode;
+    applyProfile(getEffectiveProfile(draftLayout[mode], mode), mode);
+
+    const appRoot = document.getElementById("app") || document.body;
+    backdropEl = document.createElement("div");
+    backdropEl.className = "hud-editor-backdrop";
+    appRoot.appendChild(backdropEl);
+
+    barEl = document.createElement("div");
+    barEl.className = "hud-editor-bar";
+    barEl.innerHTML =
+      '<div class="hud-ed-top">' +
+        '<span id="hud-ed-mode" class="hud-ed-mode">VERTICALE</span>' +
+        '<span id="hud-ed-sel" class="hud-ed-sel">SPARA</span>' +
+        '<span id="hud-ed-scale-val" class="hud-ed-scale-val">100%</span>' +
+        '<button type="button" id="hud-ed-flip" class="hud-btn hud-ed-flip">▼ BASSO</button>' +
+      '</div>' +
+      '<input type="range" id="hud-ed-scale" class="settings-slider hud-ed-slider" min="65" max="160" step="5" value="100" />' +
+      '<div class="hud-ed-presets">' +
+        '<button type="button" id="hud-ed-def" class="hud-btn">DEFAULT</button>' +
+        '<button type="button" id="hud-ed-gb" class="hud-btn">GAME BOY</button>' +
+        '<button type="button" id="hud-ed-custom" class="hud-btn">PERSONALIZZATA</button>' +
+      '</div>' +
+      '<div class="hud-ed-actions">' +
+        '<button type="button" id="hud-ed-reset" class="hud-btn">RESET</button>' +
+        '<button type="button" id="hud-ed-cancel" class="hud-btn">ANNULLA</button>' +
+        '<button type="button" id="hud-ed-save" class="hud-btn is-active">SALVA</button>' +
+      '</div>';
+    appRoot.appendChild(barEl);
+
+    const slider = barEl.querySelector("#hud-ed-scale");
+    slider.addEventListener("input", function () {
+      const m = getOrientation();
+      const prof = ensureCustomForEdit(m);
+      const val = clamp((Number(slider.value) || 100) / 100, MIN_SCALE, MAX_SCALE);
+      if (!prof[selectedId]) prof[selectedId] = { x: 0.5, y: 0.5, s: 1.0 };
+      prof[selectedId].s = Math.round(val * 100) / 100;
+      applyProfile(prof, m);
+      syncEditorUi();
+    });
+
+    barEl.querySelector("#hud-ed-flip").addEventListener("click", function () {
+      barAtBottom = !barAtBottom;
+      syncEditorUi();
+      if (editorCallbacks && editorCallbacks.audio) editorCallbacks.audio.playMenuClick();
+    });
+
+    barEl.querySelector("#hud-ed-def").addEventListener("click", function () {
+      const m = getOrientation();
+      draftLayout[m].activePreset = "default";
+      applyProfile(null, m);
+      syncEditorUi();
+      if (editorCallbacks && editorCallbacks.audio) editorCallbacks.audio.playMenuClick();
+    });
+
+    barEl.querySelector("#hud-ed-gb").addEventListener("click", function () {
+      const m = getOrientation();
+      draftLayout[m].activePreset = "gameboy";
+      applyProfile(getEffectiveProfile(draftLayout[m], m), m);
+      syncEditorUi();
+      if (editorCallbacks && editorCallbacks.audio) editorCallbacks.audio.playMenuClick();
+    });
+
+    barEl.querySelector("#hud-ed-custom").addEventListener("click", function () {
+      const m = getOrientation();
+      const slot = draftLayout[m];
+      if (!slot.custom) {
+        const eff = getEffectiveProfile(slot, m);
+        slot.custom = snapshotCurrentDomProfile(eff);
+      }
+      slot.activePreset = "custom";
+      applyProfile(slot.custom, m);
+      syncEditorUi();
+      if (editorCallbacks && editorCallbacks.audio) editorCallbacks.audio.playMenuClick();
+    });
+
+    barEl.querySelector("#hud-ed-reset").addEventListener("click", function () {
+      const m = getOrientation();
+      draftLayout[m] = makeEmptySlot();
+      applyProfile(null, m);
+      syncEditorUi();
+      if (editorCallbacks && editorCallbacks.audio) editorCallbacks.audio.playMenuClick();
+    });
+
+    barEl.querySelector("#hud-ed-cancel").addEventListener("click", function () {
+      closeEditor(false);
+    });
+
+    barEl.querySelector("#hud-ed-save").addEventListener("click", function () {
+      closeEditor(true);
+    });
+
+    attachCaptureListeners();
+    syncEditorUi();
+  }
+
+  function handleResize() {
+    const mode = getOrientation();
+    if (editorOpen && mode !== lastOrientation) {
+      lastOrientation = mode;
+    }
+    applyCurrent();
+  }
+
+  window.addEventListener("resize", handleResize);
+  window.addEventListener("orientationchange", function () {
+    setTimeout(handleResize, 120);
+  });
+
+  return {
+    open,
+    close: function () { closeEditor(false); },
+    setLayout,
+    refresh: handleResize,
+    sanitizeLayout,
+    getOrientation,
+    isOpen: function () { return editorOpen; },
+    getLayout: function () { return cloneObj(activeLayout); },
+    listItemIds: function () { return ITEMS.map(function (it) { return it.id; }); },
+  };
+})();
+
+
 /* === src/save_menu.js === */
 /* TEON Volume 2 Build 26 — RE2 Title Screen, Menu, Character Select (Teon/Snake),
  * 3-Slot localStorage Save/Load (key: "resident-teon-save-v1", auto-migrates "teon-save-v1"),
@@ -22128,25 +22915,37 @@ window.TeonSaveMenu = (function () {
   const SAVE_KEY = "resident-teon-save-v1";
   const LEGACY_SAVE_KEY = "teon-save-v1";
   const SETTINGS_KEY = "resident-teon-settings-v1";
-  const TEON_BUILD = 31;
+  const TEON_BUILD = 33;
 
-  const DEFAULT_SETTINGS = { muted: false, volume: 100, fpSens: 1.0 };
+  const DEFAULT_SETTINGS = {
+    muted: false,
+    volume: 100,
+    fpSens: 1.0,
+    hudLayout: {
+      portrait: { activePreset: "default", custom: null },
+      landscape: { activePreset: "default", custom: null },
+    },
+  };
 
   function loadSettings() {
     try {
       const raw = window.localStorage.getItem(SETTINGS_KEY);
-      if (!raw) return Object.assign({}, DEFAULT_SETTINGS);
+      if (!raw) return Object.assign({}, DEFAULT_SETTINGS, { hudLayout: { portrait: null, landscape: null } });
       const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== "object") return Object.assign({}, DEFAULT_SETTINGS);
+      if (!parsed || typeof parsed !== "object") return Object.assign({}, DEFAULT_SETTINGS, { hudLayout: { portrait: null, landscape: null } });
       const vol = Number(parsed.volume);
       const sens = Number(parsed.fpSens);
+      const hudLayout = window.TeonHudEditor && typeof window.TeonHudEditor.sanitizeLayout === "function"
+        ? window.TeonHudEditor.sanitizeLayout(parsed.hudLayout)
+        : (parsed.hudLayout && typeof parsed.hudLayout === "object" ? parsed.hudLayout : { portrait: null, landscape: null });
       return {
         muted: Boolean(parsed.muted),
         volume: isFinite(vol) ? Math.max(0, Math.min(100, Math.round(vol))) : 100,
         fpSens: isFinite(sens) ? Math.max(0.5, Math.min(2.0, Math.round(sens * 10) / 10)) : 1.0,
+        hudLayout,
       };
     } catch (_) {
-      return Object.assign({}, DEFAULT_SETTINGS);
+      return Object.assign({}, DEFAULT_SETTINGS, { hudLayout: { portrait: null, landscape: null } });
     }
   }
 
@@ -22378,6 +23177,7 @@ window.TeonSaveMenu = (function () {
               '<div class="settings-slider-head"><span>SENSIBILITÀ VISUALE 1P</span><strong id="opt-sens-val">' + settings.fpSens.toFixed(1) + 'x</strong></div>' +
               '<input type="range" id="opt-sens" class="settings-slider" min="50" max="200" step="10" value="' + Math.round(settings.fpSens * 100) + '" />' +
             '</div>' +
+            '<button type="button" class="menu-item" id="opt-hud-edit">PERSONALIZZA COMANDI HUD</button>' +
             povRowHtml +
           '</div>' +
           '<div class="settings-controls-box">' +
@@ -22440,6 +23240,28 @@ window.TeonSaveMenu = (function () {
         saveSettings(settings);
         applySettings(true);
       };
+
+      const btnHudEdit = document.getElementById("opt-hud-edit");
+      if (btnHudEdit && window.TeonHudEditor) {
+        btnHudEdit.onclick = function () {
+          if (audio) audio.playMenuClick();
+          menuOverlay.hidden = true;
+          window.TeonHudEditor.open(settings.hudLayout, {
+            audio,
+            onSave: function (nextLayout) {
+              settings.hudLayout = window.TeonHudEditor.sanitizeLayout(nextLayout);
+              saveSettings(settings);
+              applySettings(true);
+              menuOverlay.hidden = false;
+              renderSettings(target);
+            },
+            onCancel: function () {
+              menuOverlay.hidden = false;
+              renderSettings(target);
+            },
+          });
+        };
+      }
 
       const btnPovOpt = document.getElementById("opt-pov");
       if (btnPovOpt && o.onSetPov) {
@@ -22741,7 +23563,7 @@ window.TeonSaveMenu = (function () {
       openInfo,
       openCh4End,
       isMenuOpen: function () { return inMenu; },
-      isAnyModalOpen: function () { return inMenu || pauseOpen || !menuOverlay.hidden || !infoOverlay.hidden || !endOverlay.hidden; },
+      isAnyModalOpen: function () { return inMenu || pauseOpen || !menuOverlay.hidden || !infoOverlay.hidden || !endOverlay.hidden || Boolean(window.TeonHudEditor && window.TeonHudEditor.isOpen()); },
       hasAnySave,
       loadAllSlots,
       reconcileCh4,
@@ -23994,7 +24816,7 @@ window.TeonTacticalMap = (function () {
   }
 
   function canOnFootInput() {
-    return !saveMenu.isMenuOpen() && !paused && !dialogueActive && !state.dead && !state.isTransitioning && !(currentArea === "escape_road" && state.inCar);
+    return !saveMenu.isMenuOpen() && !paused && !dialogueActive && !state.dead && !state.isTransitioning && !(currentArea === "escape_road" && state.inCar) && !(window.TeonHudEditor && window.TeonHudEditor.isOpen());
   }
   const controls = window.TeonControls.create({
     canvas: canvas,
@@ -24700,6 +25522,7 @@ window.TeonTacticalMap = (function () {
     onLoadSaveData: loadSaveData,
     onSettingsChanged: function (s) {
       if (s && isFinite(s.fpSens)) fpSensitivity = s.fpSens;
+      if (window.TeonHudEditor && s) window.TeonHudEditor.setLayout(s.hudLayout);
     },
     onSetPov: function (mode) {
       setPov(mode, false);
@@ -25801,8 +26624,8 @@ window.TeonTacticalMap = (function () {
     if (hudAmmoCalEl) hudAmmoCalEl.textContent = cal;
     if (hudAmmoEl) hudAmmoEl.textContent = String(ws.ammo);
     if (hudReserveEl) hudReserveEl.textContent = "/ " + ws.reserveAmmo;
-    if (btnReload) btnReload.hidden = !(ws.ammo < ws.maxAmmo && ws.reserveAmmo > 0);
-    if (btnWeapon) btnWeapon.hidden = !ws.hasShotgun && !ws.hasMagnum;
+    if (btnReload && !(window.TeonHudEditor && window.TeonHudEditor.isOpen())) btnReload.hidden = !(ws.ammo < ws.maxAmmo && ws.reserveAmmo > 0);
+    if (btnWeapon && !(window.TeonHudEditor && window.TeonHudEditor.isOpen())) btnWeapon.hidden = !ws.hasShotgun && !ws.hasMagnum;
   }
 
   function updateHud() {
@@ -25831,6 +26654,7 @@ window.TeonTacticalMap = (function () {
     const h = window.innerHeight;
     renderer.setSize(w, h, false);
     camRig.resize(w, h);
+    if (window.TeonHudEditor) window.TeonHudEditor.refresh();
   }
   window.addEventListener("resize", resize);
   if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
@@ -26093,7 +26917,9 @@ window.TeonTacticalMap = (function () {
     }
 
     lastAction = findBestAction();
-    if (lastAction) {
+    if (window.TeonHudEditor && window.TeonHudEditor.isOpen()) {
+      // Keep TASTO AZIONE visible while customizing HUD
+    } else if (lastAction) {
       btnAction.hidden = false;
       btnAction.textContent = lastAction.label;
     } else {
