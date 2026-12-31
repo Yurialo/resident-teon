@@ -6,7 +6,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#070a10" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c1220'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-family='Arial Black' fill='%23d44f32'%3ET%3C/text%3E%3C/svg%3E" />
-  <title>Resident-Teon — Build 29 (Volume 2)</title>
+  <title>Resident-Teon — Build 31 (Volume 2)</title>
   <style>
 * {
   box-sizing: border-box;
@@ -268,7 +268,7 @@ body {
   align-items: flex-end;
   gap: 8px;
   pointer-events: auto;
-  touch-action: manipulation;
+  touch-action: none;
 }
 
 .ammo-row {
@@ -387,7 +387,7 @@ body {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(4px);
   transition: transform 0.09s ease, border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
@@ -715,7 +715,7 @@ body {
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65), 0 0 18px rgba(255, 200, 90, 0.45);
   cursor: pointer;
   pointer-events: auto;
-  touch-action: manipulation;
+  touch-action: none;
   white-space: nowrap;
   animation: promptPulse 1.5s ease-in-out infinite;
 }
@@ -2309,7 +2309,7 @@ body {
 </head>
 <body>
   <div id="app">
-    <canvas id="gl-canvas" aria-label="Scena 3D Resident-Teon Build 29"></canvas>
+    <canvas id="gl-canvas" aria-label="Scena 3D Resident-Teon Build 31"></canvas>
     <div id="fp-weapon-layer" class="fp-weapon-layer" data-weapon="pistol" hidden aria-hidden="true">
       <div id="fp-muzzle-flash" class="fp-muzzle-flash" hidden></div>
       <img id="fp-weapon-img" class="fp-weapon-img" alt="" draggable="false" />
@@ -2323,7 +2323,7 @@ body {
       <div class="hud-top">
         <div class="hud-left-col">
           <div class="phase-badge">
-            <strong>RESIDENT-TEON · BUILD 29</strong>
+            <strong>RESIDENT-TEON · BUILD 31</strong>
             <span id="hud-zone">RACCOON CITY</span>
           </div>
           <div class="status-strip">
@@ -2346,7 +2346,7 @@ body {
       </div>
       <div id="hud-toast" class="hud-toast" role="status" aria-live="polite" hidden></div>
       <div class="hud-bottom">
-        <div id="hud-hint" class="phase-hint">Resident-Teon Build 29 · V: 3P/1P · M: Mappa · P: Pausa</div>
+        <div id="hud-hint" class="phase-hint">Resident-Teon Build 31 · V: 3P/1P · M: Mappa · P: Pausa</div>
       </div>
     </div>
 
@@ -2409,7 +2409,7 @@ body {
     <div id="death-overlay" class="death-overlay" role="dialog" aria-label="Game Over" hidden>
       <div class="death-card">
         <div class="death-title">SEI MORTO</div>
-        <p class="death-sub">Raccoon City · Build 29</p>
+        <p class="death-sub">Raccoon City · Build 31</p>
         <button id="btn-retry" class="hud-btn btn-retry" type="button">RIPROVA</button>
       </div>
     </div>
@@ -6254,6 +6254,28 @@ window.TeonAudio = (function () {
       synthZombieVoice({ startTime: t + 0.02, dur: 0.28, gain: 0.28, dist });
     }
 
+    function playZombieHeadshot(dist) {
+      if (!unlock() || muted) return;
+      const t = ctx.currentTime + 0.008;
+      // Sharp visceral cranial crack layered over the approved official zombie_hit sample
+      playNoiseBurst(t, 0.055, "bandpass", 1850, 2.2, 0.36);
+      playNoiseBurst(t + 0.012, 0.09, "lowpass", 520, 1.0, 0.32);
+      playTone(260, 68, 0.11, "sawtooth", 0.22, 0.008);
+      if (
+        playBankSample("zombie_hit", {
+          startTime: t + 0.01,
+          dist,
+          gain: 0.94,
+          rateMin: 0.98,
+          rateMax: 1.06,
+          echoSend: 0.18,
+        }, true)
+      ) {
+        return;
+      }
+      synthZombieVoice({ startTime: t + 0.02, dur: 0.30, gain: 0.34, dist });
+    }
+
     function playZombieDown() {
       if (!unlock() || muted) return;
       playNoiseBurst(ctx.currentTime, 0.19, "lowpass", 360, 0.9, 0.42);
@@ -6755,6 +6777,7 @@ window.TeonAudio = (function () {
       playZombieWake,
       playZombieAttack,
       playZombieHit,
+      playZombieHeadshot,
       playZombieDown,
       playZombieDeath,
       playDogGrowl,
@@ -6814,6 +6837,7 @@ window.TeonControls = (function () {
     const onFpAdsChange = typeof opts.onFpAdsChange === "function" ? opts.onFpAdsChange : function () {};
     const onPointerLockExitByUser = typeof opts.onPointerLockExitByUser === "function" ? opts.onPointerLockExitByUser : function () {};
     const isFirstPerson = typeof opts.isFirstPerson === "function" ? opts.isFirstPerson : function () { return false; };
+    const isIgnoredTouchId = typeof opts.isIgnoredTouchId === "function" ? opts.isIgnoredTouchId : function () { return false; };
     const canPointerLock = typeof opts.canPointerLock === "function" ? opts.canPointerLock : function () { return false; };
     const getFpSensitivity = typeof opts.getFpSensitivity === "function" ? opts.getFpSensitivity : function () { return 1.0; };
 
@@ -6944,6 +6968,30 @@ window.TeonControls = (function () {
       setKnobVisual(0, 0, false);
     }
 
+    function pruneStaleTouches(touchList) {
+      if (!touchList) return;
+      const alive = new Set();
+      for (let i = 0; i < touchList.length; i++) {
+        alive.add(touchList[i].identifier);
+      }
+      if (activeTouchId !== null && !alive.has(activeTouchId)) {
+        resetJoy();
+      }
+      if (orbitTouches.size > 0) {
+        let removed = false;
+        orbitTouches.forEach(function (_, id) {
+          if (!alive.has(id)) {
+            orbitTouches.delete(id);
+            removed = true;
+          }
+        });
+        if (removed) {
+          if (tapCandidate && !alive.has(tapCandidate.id)) tapCandidate = null;
+          pinchDist = orbitTouches.size >= 2 ? getTouchDist() : 0;
+        }
+      }
+    }
+
     // ------------------------------------------------------------------
     // Left Virtual Joystick (touch-ID isolated from orbit/pinch fingers!)
     // ------------------------------------------------------------------
@@ -6951,6 +6999,7 @@ window.TeonControls = (function () {
       baseEl.addEventListener(
         "touchstart",
         function (e) {
+          pruneStaleTouches(e.touches);
           if (activeTouchId !== null) return;
           const t = e.changedTouches[0];
           if (!t) return;
@@ -6986,6 +7035,7 @@ window.TeonControls = (function () {
             break;
           }
         }
+        pruneStaleTouches(e.touches);
       }
       window.addEventListener("touchend", endJoyTouch, { passive: true });
       window.addEventListener("touchcancel", endJoyTouch, { passive: true });
@@ -7030,11 +7080,12 @@ window.TeonControls = (function () {
           if (e.target && e.target.closest && e.target.closest(".joy-zone, .hud-btn, .combat-zone, .combat-btn, .death-overlay, .action-prompt, .dialogue-overlay, .inv-overlay, .menu-overlay, .map-overlay, .puzzle-overlay, .info-overlay, .ch4-end-overlay, .drive-controls")) {
             return;
           }
+          pruneStaleTouches(e.touches);
           const now = performance.now();
           let addedAny = false;
           for (let i = 0; i < e.changedTouches.length; i++) {
             const t = e.changedTouches[i];
-            if (t.identifier === activeTouchId) continue;
+            if (t.identifier === activeTouchId || isIgnoredTouchId(t.identifier)) continue;
             orbitTouches.set(t.identifier, { x: t.clientX, y: t.clientY });
             addedAny = true;
             if (orbitTouches.size === 1) {
@@ -7049,7 +7100,7 @@ window.TeonControls = (function () {
           }
           if (orbitTouches.size >= 2) {
             tapCandidate = null;
-            pinchDist = getTouchDist();
+            pinchDist = isFirstPerson() ? 0 : getTouchDist();
           }
           if (addedAny) e.preventDefault();
         },
@@ -7062,7 +7113,8 @@ window.TeonControls = (function () {
           if (orbitTouches.size === 0) return;
           let touchedOrbit = false;
 
-          if (orbitTouches.size === 1) {
+          if (orbitTouches.size === 1 || isFirstPerson()) {
+            const primaryId = orbitTouches.keys().next().value;
             for (let i = 0; i < e.changedTouches.length; i++) {
               const t = e.changedTouches[i];
               const prev = orbitTouches.get(t.identifier);
@@ -7077,7 +7129,12 @@ window.TeonControls = (function () {
                   tapCandidate.moved = true;
                 }
               }
-              onOrbit(-dx * 0.0068 * (isFirstPerson() ? getFpSensitivity() : 1.0), dy * 0.0052);
+              if (orbitTouches.size === 1 || t.identifier === primaryId) {
+                onOrbit(
+                  -dx * 0.0068 * (isFirstPerson() ? getFpSensitivity() : 1.0),
+                  isFirstPerson() ? -dy * 0.0056 * getFpSensitivity() : dy * 0.0052
+                );
+              }
             }
           } else {
             for (let i = 0; i < e.changedTouches.length; i++) {
@@ -7137,8 +7194,9 @@ window.TeonControls = (function () {
         if (orbitTouches.size < 2) {
           pinchDist = 0;
         } else {
-          pinchDist = getTouchDist();
+          pinchDist = isFirstPerson() ? 0 : getTouchDist();
         }
+        pruneStaleTouches(e.touches);
       }
       window.addEventListener("touchend", endOrbitTouch, { passive: true });
       window.addEventListener("touchcancel", endOrbitTouch, { passive: true });
@@ -7172,8 +7230,9 @@ window.TeonControls = (function () {
             return;
           }
           const mx = e.movementX || 0;
-          if (Math.abs(mx) > 250) return; // guard against browser lock-recenter spike
-          onOrbit(-mx * 0.0026 * getFpSensitivity(), 0);
+          const my = e.movementY || 0;
+          if (Math.abs(mx) > 250 || Math.abs(my) > 250) return; // guard against browser lock-recenter spike
+          onOrbit(-mx * 0.0026 * getFpSensitivity(), -my * 0.0024 * getFpSensitivity());
           return;
         }
         if (!mouseOrbiting || pointerActive) return;
@@ -7710,6 +7769,40 @@ window.TeonWeapon = (function () {
   const SHOTGUN_SHELL_RELOAD_DUR = 0.36;
   const SHOTGUN_PUMP_DELAY = 0.28;
   const SHOTGUN_ANGLES = [-0.175, -0.088, 0, 0.088, 0.175];
+  const SHOTGUN_PITCH_OFFSETS = [-0.018, 0.016, 0, -0.016, 0.018];
+  const ZONE_PRIORITY = { downed: 0, legs: 1, torso: 2, head: 3 };
+
+  function computeZombieDamage(weaponId, zone, dist) {
+    if (weaponId === "magnum") return 200;
+    if (weaponId === "shotgun") {
+      if (zone === "head") return dist <= 3.5 ? 110 : dist <= 6.5 ? 60 : 30;
+      if (zone === "legs") return dist <= 3.5 ? 55 : dist <= 6.5 ? 30 : 15;
+      if (zone === "downed") return dist <= 3.5 ? 100 : dist <= 6.5 ? 55 : 30;
+      return dist <= 3.5 ? 85 : dist <= 6.5 ? 45 : 22;
+    }
+    if (zone === "head") return 55;
+    if (zone === "legs") return 15;
+    if (zone === "downed") return 30;
+    return 25;
+  }
+
+  function computeDogDamage(weaponId, zone, dist) {
+    if (weaponId === "magnum") return 200;
+    if (weaponId === "shotgun") {
+      const base = dist <= 3.5 ? 100 : dist <= 6.5 ? 60 : 25;
+      return zone === "head" ? Math.round(base * 1.2) : base;
+    }
+    return zone === "head" ? 35 : 20;
+  }
+
+  function playZombieImpactAudio(audio, zone, dist) {
+    if (!audio) return;
+    if (zone === "head" && typeof audio.playZombieHeadshot === "function") {
+      audio.playZombieHeadshot(dist);
+    } else if (typeof audio.playZombieHit === "function") {
+      audio.playZombieHit(dist);
+    }
+  }
 
   const MAGNUM_MAX_MAG = 6;
   const MAGNUM_RANGE = 28.0;
@@ -8028,12 +8121,17 @@ window.TeonWeapon = (function () {
       }
     }
 
-    function spawnDecal(x, y, z, nx, nz) {
+    function spawnDecal(x, y, z, nx, nz, isFloor) {
       const pool = activePool();
       const dm = pool.decals[pool.decalCursor];
       pool.decalCursor = (pool.decalCursor + 1) % pool.decals.length;
-      dm.position.set(x + nx * 0.028, y, z + nz * 0.028);
-      dm.rotation.set(0, Math.atan2(nx, nz), Math.random() * Math.PI * 2);
+      if (isFloor) {
+        dm.position.set(x, y + 0.022, z);
+        dm.rotation.set(-Math.PI / 2, 0, Math.random() * Math.PI * 2);
+      } else {
+        dm.position.set(x + nx * 0.028, y, z + nz * 0.028);
+        dm.rotation.set(0, Math.atan2(nx, nz), Math.random() * Math.PI * 2);
+      }
       const sc = 0.72 + Math.random() * 0.55;
       dm.scale.set(sc, sc, 1);
       dm.visible = true;
@@ -8087,8 +8185,76 @@ window.TeonWeapon = (function () {
       return best;
     }
 
+    function closestDogHit3D(ox, oy, oz, dx, dy, dz, maxDist, dogsList) {
+      if (!Array.isArray(dogsList)) return null;
+      let best = null;
+      for (let i = 0; i < dogsList.length; i++) {
+        const dg = dogsList[i];
+        if (!dg || typeof dg.raycastDog3D !== "function") continue;
+        const dh = dg.raycastDog3D(ox, oy, oz, dx, dy, dz, best ? best.dist : maxDist);
+        if (dh && (!best || dh.dist < best.dist)) best = dh;
+      }
+      return best;
+    }
+
+    function castRay3D(ray, range, physics, zombies, dogsList, playerY) {
+      const len = Math.hypot(ray.dx, ray.dy, ray.dz) || 1;
+      const ndx = ray.dx / len;
+      const ndy = ray.dy / len;
+      const ndz = ray.dz / len;
+      const hLen = Math.hypot(ndx, ndz);
+      const py = playerY || 0;
+
+      // Floor intersection (from eye height down to ground plane at player's elevation)
+      let tFloor = Infinity;
+      let gy = py;
+      if (ndy < -1e-4) {
+        gy = physics && typeof physics.getGroundY === "function" ? physics.getGroundY(ray.ox, ray.oz, py) : py;
+        const tf = (gy - ray.oy) / ndy;
+        if (tf > 0 && tf <= range) tFloor = tf;
+      }
+
+      // Wall intersection (horizontal ray scaled back to 3D distance)
+      let wallRes = { hit: false, dist: range, x: ray.ox + ndx * range, z: ray.oz + ndz * range, nx: -ndx, nz: -ndz, colliderName: null };
+      let tWall = Infinity;
+      if (hLen > 1e-4 && physics && typeof physics.raycast === "function") {
+        const wr = physics.raycast(ray.ox, ray.oz, ndx, ndz, range * hLen, true, py);
+        if (wr && wr.hit) {
+          const tw = wr.dist / hLen;
+          const wallHitY = ray.oy + ndy * tw;
+          if (wallHitY <= py + 6.0 && wallHitY >= gy - 0.15) {
+            wallRes = wr;
+            tWall = tw;
+          }
+        }
+      }
+
+      const hitFloor = tFloor < tWall && tFloor <= range;
+      const envDist = hitFloor ? tFloor : (tWall <= range ? tWall : range);
+      const zHit = zombies && typeof zombies.raycastZombies3D === "function"
+        ? zombies.raycastZombies3D(ray.ox, ray.oy, ray.oz, ndx, ndy, ndz, envDist)
+        : null;
+      const dHit = closestDogHit3D(ray.ox, ray.oy, ray.oz, ndx, ndy, ndz, zHit ? zHit.dist : envDist, dogsList);
+
+      const endDist = dHit ? dHit.dist : zHit ? zHit.dist : envDist;
+      const endX = dHit ? dHit.x : zHit ? zHit.x : (ray.ox + ndx * endDist);
+      const endY = dHit ? dHit.y : zHit ? zHit.y : (hitFloor ? gy : ray.oy + ndy * endDist);
+      const endZ = dHit ? dHit.z : zHit ? zHit.z : (ray.oz + ndz * endDist);
+      return {
+        ndx, ndy, ndz,
+        dHit, zHit,
+        wallRes: (!hitFloor && tWall <= range) ? wallRes : { hit: false, dist: range, x: endX, z: endZ, nx: 0, nz: 0, colliderName: null },
+        hitFloor: Boolean(!dHit && !zHit && hitFloor),
+        hitWall: Boolean(!dHit && !zHit && !hitFloor && tWall <= range),
+        endX, endY, endZ,
+        dist: endDist,
+        groundY: gy,
+      };
+    }
+
     function fire(teon, physics, audio, zombies, dogsList, opts) {
       const skipFlashSprite = Boolean(opts && opts.isFirstPerson);
+      const aimRay3D = opts && opts.aimRay3D ? opts.aimRay3D : null;
       if (reloading || fireCooldown > 0) return { fired: false, blocked: true, ammo: getCurAmmo(), weapon: activeWeapon };
       if (getCurAmmo() <= 0) {
         if (getCurReserve() > 0) {
@@ -8101,7 +8267,7 @@ window.TeonWeapon = (function () {
       }
 
       const mz = teon.getMuzzleWorldPos();
-      const dir = teon.getAimDir();
+      const dir = aimRay3D ? { x: Math.sin(aimRay3D.yaw), z: Math.cos(aimRay3D.yaw) } : teon.getAimDir();
       teon.triggerRecoil();
 
       if (activeWeapon === "shotgun") {
@@ -8117,31 +8283,66 @@ window.TeonWeapon = (function () {
         let wallDecals = 0;
         let firstWall = null;
         let hitMetal = false;
+        let anyHeadshot = false;
+        let bestHitDist = 2.5;
 
         for (let i = 0; i < SHOTGUN_ANGLES.length; i++) {
           const ang = SHOTGUN_ANGLES[i];
-          const pdx = dir.x * Math.cos(ang) - dir.z * Math.sin(ang);
-          const pdz = dir.x * Math.sin(ang) + dir.z * Math.cos(ang);
-          const wallRes = physics.raycast(teon.group.position.x, teon.group.position.z, pdx, pdz, SHOTGUN_RANGE, true, teon.group.position.y);
-          const zHit = zombies ? zombies.raycastZombies(teon.group.position.x, teon.group.position.z, pdx, pdz, wallRes.dist) : null;
-          const dHit = closestDogHit(teon.group.position.x, teon.group.position.z, pdx, pdz, zHit ? zHit.dist : wallRes.dist, dogsList);
-          const endX = dHit ? dHit.x : zHit ? zHit.x : wallRes.x;
-          const endZ = dHit ? dHit.z : zHit ? zHit.z : wallRes.z;
+          let pdx, pdz, pdy = 0;
+          let zHit = null, dHit = null, wallRes = null, hitFloor = false, hitWall = false;
+          let endX, endY, endZ, hitDist;
+
+          if (aimRay3D) {
+            const pYaw = aimRay3D.yaw + ang;
+            const pPitch = Math.max(-1.35, Math.min(1.35, aimRay3D.pitch + SHOTGUN_PITCH_OFFSETS[i]));
+            const cp = Math.cos(pPitch);
+            pdx = Math.sin(pYaw) * cp;
+            pdy = Math.sin(pPitch);
+            pdz = Math.cos(pYaw) * cp;
+            const r3 = castRay3D(
+              { ox: aimRay3D.ox, oy: aimRay3D.oy, oz: aimRay3D.oz, dx: pdx, dy: pdy, dz: pdz },
+              SHOTGUN_RANGE, physics, zombies, dogsList, teon.group.position.y
+            );
+            zHit = r3.zHit; dHit = r3.dHit; wallRes = r3.wallRes; hitFloor = r3.hitFloor; hitWall = r3.hitWall;
+            endX = r3.endX; endY = r3.endY; endZ = r3.endZ; hitDist = r3.dist;
+          } else {
+            pdx = dir.x * Math.cos(ang) - dir.z * Math.sin(ang);
+            pdz = dir.x * Math.sin(ang) + dir.z * Math.cos(ang);
+            wallRes = physics.raycast(teon.group.position.x, teon.group.position.z, pdx, pdz, SHOTGUN_RANGE, true, teon.group.position.y);
+            zHit = zombies ? zombies.raycastZombies(teon.group.position.x, teon.group.position.z, pdx, pdz, wallRes.dist) : null;
+            dHit = closestDogHit(teon.group.position.x, teon.group.position.z, pdx, pdz, zHit ? zHit.dist : wallRes.dist, dogsList);
+            endX = dHit ? dHit.x : zHit ? zHit.x : wallRes.x;
+            endY = mz.y - 0.05;
+            endZ = dHit ? dHit.z : zHit ? zHit.z : wallRes.z;
+            hitDist = dHit ? dHit.dist : zHit ? zHit.dist : wallRes.dist;
+            hitWall = !dHit && !zHit && wallRes.hit;
+          }
+
           const base = i * 6;
           sgTracerPositions[base] = mz.x; sgTracerPositions[base + 1] = mz.y; sgTracerPositions[base + 2] = mz.z;
-          sgTracerPositions[base + 3] = endX; sgTracerPositions[base + 4] = mz.y - 0.05; sgTracerPositions[base + 5] = endZ;
+          sgTracerPositions[base + 3] = endX; sgTracerPositions[base + 4] = endY; sgTracerPositions[base + 5] = endZ;
 
           if (dHit) {
+            const dZone = aimRay3D ? (dHit.zone || "body") : "body";
             const prev = dMap.get(dHit.dog.id);
-            if (!prev || dHit.dist < prev.dist) dMap.set(dHit.dog.id, { dog: dHit.dog, dist: dHit.dist, dirX: pdx, dirZ: pdz });
+            const betterZone = !prev || (dZone === "head" && prev.zone !== "head") || (dZone === prev.zone && dHit.dist < prev.dist);
+            if (betterZone) dMap.set(dHit.dog.id, { dog: dHit.dog, dist: dHit.dist, dirX: pdx, dirZ: pdz, zone: dZone });
           } else if (zHit) {
+            const zZone = aimRay3D ? (zHit.zone || "torso") : (zHit.dist <= 3.5 && Math.random() < 0.22 ? "head" : "torso");
             const prev = zMap.get(zHit.zombie.id);
-            if (!prev || zHit.dist < prev.dist) zMap.set(zHit.zombie.id, { zombie: zHit.zombie, x: zHit.x, z: zHit.z, dist: zHit.dist, dirX: pdx, dirZ: pdz, wallRes });
-          } else if (wallRes.hit) {
+            const pNew = ZONE_PRIORITY[zZone] || 0;
+            const pOld = prev ? (ZONE_PRIORITY[prev.zone] || 0) : -1;
+            if (!prev || pNew > pOld || (pNew === pOld && zHit.dist < prev.dist)) {
+              zMap.set(zHit.zombie.id, { zombie: zHit.zombie, x: zHit.x, y: zHit.y, z: zHit.z, dist: zHit.dist, dirX: pdx, dirZ: pdz, wallRes, zone: zZone });
+            }
+          } else if (hitFloor) {
+            spawnSparks(endX, endY + 0.03, endZ, 0, 0, false, 3);
+            if (wallDecals < 3) { spawnDecal(endX, endY, endZ, 0, 0, true); wallDecals++; }
+          } else if (hitWall && wallRes) {
             if (!firstWall) firstWall = wallRes;
             if (isMetalName(wallRes.colliderName)) hitMetal = true;
-            spawnSparks(wallRes.x, mz.y - 0.05, wallRes.z, wallRes.nx, wallRes.nz, isMetalName(wallRes.colliderName), 4);
-            if (wallDecals < 3) { spawnDecal(wallRes.x, mz.y - 0.05, wallRes.z, wallRes.nx, wallRes.nz); wallDecals++; }
+            spawnSparks(wallRes.x, endY, wallRes.z, wallRes.nx, wallRes.nz, isMetalName(wallRes.colliderName), 4);
+            if (wallDecals < 3) { spawnDecal(wallRes.x, endY, wallRes.z, wallRes.nx, wallRes.nz, false); wallDecals++; }
           }
         }
         sgTracerGeo.attributes.position.needsUpdate = true;
@@ -8149,17 +8350,18 @@ window.TeonWeapon = (function () {
 
         const zResults = [];
         zMap.forEach(function (info) {
-          // Vol 2 p. 10: 4 within 3.5m, 2 within 6.5m, 1 beyond
-          const dmg = info.dist <= 3.5 ? 4 : info.dist <= 6.5 ? 2 : 1;
+          const dmg = computeZombieDamage("shotgun", info.zone, info.dist);
           const kb = info.dist <= 3.5 ? 0.85 : info.dist <= 6.5 ? 0.45 : 0.2;
-          zResults.push(zombies.damageZombie(info.zombie, info.x, info.z, info.dirX, info.dirZ, audio, info.wallRes, dmg, kb));
+          if (info.zone === "head") anyHeadshot = true;
+          if (info.dist < bestHitDist) bestHitDist = info.dist;
+          zResults.push(zombies.damageZombie(info.zombie, info.x, info.z, info.dirX, info.dirZ, audio, info.wallRes, dmg, kb, { zone: info.zone, hitY: info.y }));
         });
         const dResults = [];
         dMap.forEach(function (info) {
-          const dmg = info.dist <= 3.5 ? 5 : info.dist <= 6.5 ? 3 : 1;
-          dResults.push(info.dog.damage(dmg, info.dirX, info.dirZ, audio));
+          const dmg = computeDogDamage("shotgun", info.zone, info.dist);
+          dResults.push(info.dog.damage(dmg, info.dirX, info.dirZ, audio, { zone: info.zone }));
         });
-        if (zResults.length && audio) audio.playZombieHit(2.5);
+        if (zResults.length) playZombieImpactAudio(audio, anyHeadshot ? "head" : "torso", bestHitDist);
         if (!zResults.length && !dResults.length && firstWall && audio) audio.playImpact(hitMetal ? "metal_car" : firstWall.colliderName);
         lastHit = { hit: Boolean(zResults.length || dResults.length || firstWall), weapon: "shotgun", type: dResults.length ? "dog" : zResults.length ? "zombie" : firstWall ? "wall" : "none", zombieResult: zResults[0] || null, zombieResults: zResults, dogResults: dResults };
         return { fired: true, weapon: "shotgun", ammo: shotgunAmmo, hit: lastHit };
@@ -8172,28 +8374,45 @@ window.TeonWeapon = (function () {
         // NO shell casing for revolver!
         if (audio && audio.playMagnumShot) audio.playMagnumShot();
         if (zombies) zombies.alertGunshot(teon.group.position.x, teon.group.position.z, physics);
-        const wallRes = physics.raycast(teon.group.position.x, teon.group.position.z, dir.x, dir.z, MAGNUM_RANGE, true, teon.group.position.y);
-        const zHit = zombies ? zombies.raycastZombies(teon.group.position.x, teon.group.position.z, dir.x, dir.z, wallRes.dist) : null;
-        const dHit = closestDogHit(teon.group.position.x, teon.group.position.z, dir.x, dir.z, zHit ? zHit.dist : wallRes.dist, dogsList);
-        const hitX = dHit ? dHit.x : zHit ? zHit.x : wallRes.x;
-        const hitZ = dHit ? dHit.z : zHit ? zHit.z : wallRes.z;
+        let zHit, dHit, wallRes, hitFloor = false, hitWall = false, hitX, hitY, hitZ, hitDist;
+        if (aimRay3D) {
+          const r3 = castRay3D(aimRay3D, MAGNUM_RANGE, physics, zombies, dogsList, teon.group.position.y);
+          zHit = r3.zHit; dHit = r3.dHit; wallRes = r3.wallRes; hitFloor = r3.hitFloor; hitWall = r3.hitWall;
+          hitX = r3.endX; hitY = r3.endY; hitZ = r3.endZ; hitDist = r3.dist;
+        } else {
+          wallRes = physics.raycast(teon.group.position.x, teon.group.position.z, dir.x, dir.z, MAGNUM_RANGE, true, teon.group.position.y);
+          zHit = zombies ? zombies.raycastZombies(teon.group.position.x, teon.group.position.z, dir.x, dir.z, wallRes.dist) : null;
+          dHit = closestDogHit(teon.group.position.x, teon.group.position.z, dir.x, dir.z, zHit ? zHit.dist : wallRes.dist, dogsList);
+          hitX = dHit ? dHit.x : zHit ? zHit.x : wallRes.x;
+          hitY = mz.y - 0.04;
+          hitZ = dHit ? dHit.z : zHit ? zHit.z : wallRes.z;
+          hitDist = dHit ? dHit.dist : zHit ? zHit.dist : wallRes.dist;
+          hitWall = !dHit && !zHit && wallRes.hit;
+        }
         tracerPositions[0] = mz.x; tracerPositions[1] = mz.y; tracerPositions[2] = mz.z;
-        tracerPositions[3] = hitX; tracerPositions[4] = mz.y - 0.04; tracerPositions[5] = hitZ;
+        tracerPositions[3] = hitX; tracerPositions[4] = hitY; tracerPositions[5] = hitZ;
         tracerGeo.attributes.position.needsUpdate = true;
         tracerMat.color.setHex(0xfff0c0); tracerMat.opacity = 1.0; tracerLine.visible = true; tracerDur = 0.12; tracerTimer = tracerDur;
 
         if (dHit) {
-          const dr = dHit.dog.damage(99, dir.x, dir.z, audio);
+          const dZone = aimRay3D ? (dHit.zone || "body") : "body";
+          const dr = dHit.dog.damage(computeDogDamage("magnum", dZone, dHit.dist), dir.x, dir.z, audio, { zone: dZone });
           lastHit = { hit: true, weapon: "magnum", type: "dog", dist: Number(dHit.dist.toFixed(2)), dogResults: [dr] };
         } else if (zHit) {
-          const zr = zombies.damageZombie(zHit.zombie, zHit.x, zHit.z, dir.x, dir.z, audio, wallRes, 99, 1.05);
-          if (audio) audio.playZombieHit(zHit.dist);
+          const zZone = aimRay3D ? (zHit.zone || "torso") : "head";
+          const zr = zombies.damageZombie(zHit.zombie, zHit.x, zHit.z, dir.x, dir.z, audio, wallRes, computeZombieDamage("magnum", zZone, zHit.dist), 1.05, { zone: zZone, hitY: zHit.y, isMagnum: true });
+          playZombieImpactAudio(audio, zZone, zHit.dist);
           lastHit = { hit: true, weapon: "magnum", type: "zombie", dist: Number(zHit.dist.toFixed(2)), zombieResult: zr, zombieResults: [zr] };
+        } else if (hitFloor) {
+          lastHit = { hit: true, weapon: "magnum", type: "floor", dist: Number(hitDist.toFixed(2)) };
+          spawnSparks(hitX, hitY + 0.03, hitZ, 0, 0, false, 8);
+          spawnDecal(hitX, hitY, hitZ, 0, 0, true);
+          if (audio) audio.playImpact("concrete");
         } else {
-          lastHit = { hit: wallRes.hit, weapon: "magnum", type: wallRes.hit ? "wall" : "none", colliderName: wallRes.colliderName };
-          if (wallRes.hit) {
-            spawnSparks(wallRes.x, mz.y - 0.05, wallRes.z, wallRes.nx, wallRes.nz, isMetalName(wallRes.colliderName), 12);
-            spawnDecal(wallRes.x, mz.y - 0.05, wallRes.z, wallRes.nx, wallRes.nz);
+          lastHit = { hit: hitWall, weapon: "magnum", type: hitWall ? "wall" : "none", colliderName: wallRes.colliderName };
+          if (hitWall) {
+            spawnSparks(wallRes.x, hitY, wallRes.z, wallRes.nx, wallRes.nz, isMetalName(wallRes.colliderName), 12);
+            spawnDecal(wallRes.x, hitY, wallRes.z, wallRes.nx, wallRes.nz, false);
             if (audio) audio.playImpact(wallRes.colliderName);
           }
         }
@@ -8204,16 +8423,25 @@ window.TeonWeapon = (function () {
       pistolAmmo -= 1;
       fireCooldown = PISTOL_COOLDOWN;
       spawnShellCasing(mz, dir, false);
-      const wallRes = physics.raycast(teon.group.position.x, teon.group.position.z, dir.x, dir.z, PISTOL_RANGE, true, teon.group.position.y);
-      const zHit = zombies ? zombies.raycastZombies(teon.group.position.x, teon.group.position.z, dir.x, dir.z, wallRes.dist) : null;
-      const dHit = closestDogHit(teon.group.position.x, teon.group.position.z, dir.x, dir.z, zHit ? zHit.dist : wallRes.dist, dogsList);
-      const hitX = dHit ? dHit.x : zHit ? zHit.x : wallRes.x;
-      const hitZ = dHit ? dHit.z : zHit ? zHit.z : wallRes.z;
-      const hitDist = dHit ? dHit.dist : zHit ? zHit.dist : wallRes.dist;
+      let zHit, dHit, wallRes, hitFloor = false, hitWall = false, hitX, hitY, hitZ, hitDist;
+      if (aimRay3D) {
+        const r3 = castRay3D(aimRay3D, PISTOL_RANGE, physics, zombies, dogsList, teon.group.position.y);
+        zHit = r3.zHit; dHit = r3.dHit; wallRes = r3.wallRes; hitFloor = r3.hitFloor; hitWall = r3.hitWall;
+        hitX = r3.endX; hitY = r3.endY; hitZ = r3.endZ; hitDist = r3.dist;
+      } else {
+        wallRes = physics.raycast(teon.group.position.x, teon.group.position.z, dir.x, dir.z, PISTOL_RANGE, true, teon.group.position.y);
+        zHit = zombies ? zombies.raycastZombies(teon.group.position.x, teon.group.position.z, dir.x, dir.z, wallRes.dist) : null;
+        dHit = closestDogHit(teon.group.position.x, teon.group.position.z, dir.x, dir.z, zHit ? zHit.dist : wallRes.dist, dogsList);
+        hitX = dHit ? dHit.x : zHit ? zHit.x : wallRes.x;
+        hitY = mz.y - 0.04;
+        hitZ = dHit ? dHit.z : zHit ? zHit.z : wallRes.z;
+        hitDist = dHit ? dHit.dist : zHit ? zHit.dist : wallRes.dist;
+        hitWall = !dHit && !zHit && wallRes.hit;
+      }
 
       triggerFlash(mz, "pistol", skipFlashSprite);
       tracerPositions[0] = mz.x; tracerPositions[1] = mz.y; tracerPositions[2] = mz.z;
-      tracerPositions[3] = hitX; tracerPositions[4] = mz.y - 0.04; tracerPositions[5] = hitZ;
+      tracerPositions[3] = hitX; tracerPositions[4] = hitY; tracerPositions[5] = hitZ;
       tracerGeo.attributes.position.needsUpdate = true;
       tracerMat.color.setHex(0xffe8a0); tracerMat.opacity = 0.95; tracerLine.visible = true; tracerDur = 0.08; tracerTimer = tracerDur;
 
@@ -8221,17 +8449,26 @@ window.TeonWeapon = (function () {
       if (zombies) zombies.alertGunshot(teon.group.position.x, teon.group.position.z, physics);
 
       if (dHit) {
-        const dr = dHit.dog.damage(1, dir.x, dir.z, audio);
+        const dZone = aimRay3D ? (dHit.zone || "body") : "body";
+        const dr = dHit.dog.damage(computeDogDamage("pistol", dZone, hitDist), dir.x, dir.z, audio, { zone: dZone });
         lastHit = { hit: true, weapon: "pistol", type: "dog", dist: Number(hitDist.toFixed(2)), dogResults: [dr] };
       } else if (zHit) {
-        const zr = zombies.damageZombie(zHit.zombie, zHit.x, zHit.z, dir.x, dir.z, audio, wallRes, 1, 0);
-        if (audio) audio.playZombieHit(hitDist);
+        // 3P uses RE2-style 15% headshot crit chance; 1P uses exact 3D hit zone!
+        const zZone = aimRay3D ? (zHit.zone || "torso") : (Math.random() < 0.15 ? "head" : "torso");
+        const dmg = computeZombieDamage("pistol", zZone, hitDist);
+        const zr = zombies.damageZombie(zHit.zombie, zHit.x, zHit.z, dir.x, dir.z, audio, wallRes, dmg, 0, { zone: zZone, hitY: zHit.y });
+        playZombieImpactAudio(audio, zZone, hitDist);
         lastHit = { hit: true, weapon: "pistol", type: "zombie", dist: Number(hitDist.toFixed(2)), zombieResult: zr, zombieResults: [zr] };
+      } else if (hitFloor) {
+        lastHit = { hit: true, weapon: "pistol", type: "floor", dist: Number(hitDist.toFixed(2)) };
+        spawnSparks(hitX, hitY + 0.03, hitZ, 0, 0, false, 6);
+        spawnDecal(hitX, hitY, hitZ, 0, 0, true);
+        if (audio) audio.playImpact("concrete");
       } else {
-        lastHit = { hit: wallRes.hit, weapon: "pistol", type: wallRes.hit ? "wall" : "none", colliderName: wallRes.colliderName, dist: Number(hitDist.toFixed(2)) };
-        if (wallRes.hit) {
-          spawnSparks(wallRes.x, mz.y - 0.05, wallRes.z, wallRes.nx, wallRes.nz, isMetalName(wallRes.colliderName), 8);
-          spawnDecal(wallRes.x, mz.y - 0.05, wallRes.z, wallRes.nx, wallRes.nz);
+        lastHit = { hit: hitWall, weapon: "pistol", type: hitWall ? "wall" : "none", colliderName: wallRes.colliderName, dist: Number(hitDist.toFixed(2)) };
+        if (hitWall) {
+          spawnSparks(wallRes.x, hitY, wallRes.z, wallRes.nx, wallRes.nz, isMetalName(wallRes.colliderName), 8);
+          spawnDecal(wallRes.x, hitY, wallRes.z, wallRes.nx, wallRes.nz, false);
           if (audio) audio.playImpact(wallRes.colliderName);
         }
       }
@@ -8771,6 +9008,7 @@ window.TeonCamera = (function () {
   const FP_FOV_PORTRAIT = 74;
   const FP_ADS_FOV_DELTA = 12;
   const FP_EYE_HEIGHT = 1.48;
+  const FP_MAX_PITCH = 1.22; // ~70 deg up/down free look
 
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
@@ -8797,6 +9035,8 @@ window.TeonCamera = (function () {
       distScale: 1.0,
       fpYaw: 0,
       fpDesiredYaw: 0,
+      fpPitch: 0,
+      fpDesiredPitch: 0,
       fpAds: 0,
       fpAdsTarget: 0,
       fpEyePos: new THREE.Vector3(targetPos.x, targetPos.y + FP_EYE_HEIGHT, targetPos.z),
@@ -8839,11 +9079,13 @@ window.TeonCamera = (function () {
 
     function applyTransform() {
       if (state.mode === "first") {
+        const cosP = Math.cos(state.fpPitch);
+        const sinP = Math.sin(state.fpPitch);
         camera.position.copy(state.fpEyePos);
         camera.lookAt(
-          state.fpEyePos.x + Math.sin(state.fpYaw) * 10,
-          state.fpEyePos.y,
-          state.fpEyePos.z + Math.cos(state.fpYaw) * 10
+          state.fpEyePos.x + Math.sin(state.fpYaw) * cosP * 10,
+          state.fpEyePos.y + sinP * 10,
+          state.fpEyePos.z + Math.cos(state.fpYaw) * cosP * 10
         );
         return;
       }
@@ -8866,6 +9108,8 @@ window.TeonCamera = (function () {
         const yaw = Math.atan2(fx, fz);
         state.fpYaw = yaw;
         state.fpDesiredYaw = yaw;
+        state.fpPitch = 0;
+        state.fpDesiredPitch = 0;
         state.fpAds = 0;
         state.fpAdsTarget = 0;
         camera.near = FP_NEAR;
@@ -8916,6 +9160,7 @@ window.TeonCamera = (function () {
     function orbitBy(deltaYaw, deltaPitch) {
       if (state.mode === "first") {
         state.fpDesiredYaw += deltaYaw || 0;
+        state.fpDesiredPitch = clamp(state.fpDesiredPitch + (deltaPitch || 0), -FP_MAX_PITCH, FP_MAX_PITCH);
         return;
       }
       state.desiredYaw += deltaYaw || 0;
@@ -8953,7 +9198,7 @@ window.TeonCamera = (function () {
       return {
         mode: state.mode,
         yaw: Number((state.mode === "first" ? state.fpYaw : state.yaw).toFixed(3)),
-        pitch: Number((state.mode === "first" ? 0 : state.pitch).toFixed(3)),
+        pitch: Number((state.mode === "first" ? state.fpPitch : state.pitch).toFixed(3)),
         zoomScale: Number(state.zoomScale.toFixed(3)),
         dist: Number((state.mode === "first" ? 0 : currentDist()).toFixed(2)),
         ads: Number(state.fpAds.toFixed(2)),
@@ -8966,6 +9211,7 @@ window.TeonCamera = (function () {
         const yawAlpha = dt > 0 ? 1 - Math.exp(-24.0 * dt) : 1;
         const adsAlpha = dt > 0 ? 1 - Math.exp(-14.0 * dt) : 1;
         state.fpYaw += wrapAngleDiff(state.fpDesiredYaw, state.fpYaw) * yawAlpha;
+        state.fpPitch += (state.fpDesiredPitch - state.fpPitch) * yawAlpha;
         state.fpAds += (state.fpAdsTarget - state.fpAds) * adsAlpha;
         state.fpEyePos.set(
           playerPos.x,
@@ -8993,6 +9239,20 @@ window.TeonCamera = (function () {
 
       syncProjection();
       applyTransform();
+    }
+
+    function getAimRay3D() {
+      const cosP = Math.cos(state.fpPitch);
+      return {
+        ox: state.fpEyePos.x,
+        oy: state.fpEyePos.y,
+        oz: state.fpEyePos.z,
+        dx: Math.sin(state.fpYaw) * cosP,
+        dy: Math.sin(state.fpPitch),
+        dz: Math.cos(state.fpYaw) * cosP,
+        yaw: state.fpYaw,
+        pitch: state.fpPitch,
+      };
     }
 
     function getGroundBasis() {
@@ -9033,6 +9293,7 @@ window.TeonCamera = (function () {
       resize,
       updateFollow,
       getGroundBasis,
+      getAimRay3D,
       applyTransform,
       orbitBy,
       zoomByFactor,
@@ -9333,6 +9594,7 @@ window.TeonDog = (function () {
   const CHASE_SPEED = 2.8;
   const DOG_RADIUS = 0.36;
   const HIT_RADIUS = 0.48;
+  const DOG_MAX_HP = 100;
   const BITE_RANGE = 1.05;
   const BITE_DAMAGE = 16;
 
@@ -9450,7 +9712,7 @@ window.TeonDog = (function () {
     let faceX = 0;
     let faceZ = 1;
     let state = spawnVisible ? "growl_intro" : "hidden"; // hidden | growl_intro | chase | attack | dead
-    let hp = 5;
+    let hp = DOG_MAX_HP;
     let stateTimer = spawnVisible ? 1.5 : 0;
     let attackCooldown = 0.4;
     let growlTimer = 1.6;
@@ -9544,15 +9806,60 @@ window.TeonDog = (function () {
       };
     }
 
-    function damage(dmgAmount, dirX, dirZ, audio) {
+    function raycastDog3D(ox, oy, oz, dx, dy, dz, maxDist) {
+      if (state === "hidden" || state === "dead") return null;
+      const len = Math.hypot(dx, dy, dz);
+      if (len < 1e-6) return null;
+      const ndx = dx / len;
+      const ndy = dy / len;
+      const ndz = dz / len;
+      const hLen = Math.hypot(ndx, ndz);
+      const gy = physics ? physics.getGroundY(x, z) : 0;
+      let t = -1;
+      if (hLen > 1e-5) {
+        const hdx = ndx / hLen;
+        const hdz = ndz / hLen;
+        const fx = ox - x;
+        const fz = oz - z;
+        const b = fx * hdx + fz * hdz;
+        const c = fx * fx + fz * fz - HIT_RADIUS * HIT_RADIUS;
+        if (c > 0 && b > 0) return null;
+        const disc = b * b - c;
+        if (disc < 0) return null;
+        const s = Math.max(0, -b - Math.sqrt(disc));
+        t = s / hLen;
+      } else {
+        if (Math.hypot(ox - x, oz - z) > HIT_RADIUS) return null;
+        if (ndy < 0 && oy >= gy + 0.96) t = (oy - (gy + 0.96)) / (-ndy);
+        else t = 0;
+      }
+      if (t < 0 || t > maxDist) return null;
+      const hitY = oy + ndy * t;
+      const relY = hitY - gy;
+      if (relY < -0.02 || relY > 0.98) return null;
+      const zone = relY >= 0.56 ? "head" : "body";
+      return {
+        dog: api,
+        dist: t,
+        x: ox + ndx * t,
+        y: hitY,
+        z: oz + ndz * t,
+        nx: hLen > 1e-5 ? -ndx / hLen : 0,
+        nz: hLen > 1e-5 ? -ndz / hLen : 1,
+        zone,
+      };
+    }
+
+    function damage(dmgAmount, dirX, dirZ, audio, hitOpts) {
       if (state === "hidden" || state === "dead") return { hit: false };
-      const dmg = Math.max(1, Math.round(dmgAmount || 1));
+      const dmg = Math.max(1, Math.round(dmgAmount || 20));
+      const zone = (hitOpts && hitOpts.zone) || "body";
       hp = Math.max(0, hp - dmg);
-      flashTimer = 0.16;
+      flashTimer = zone === "head" ? 0.20 : 0.16;
 
       // Knockback respecting walls
       if (physics && typeof physics.resolveMove === "function") {
-        const kbDist = dmg >= 4 ? 0.72 : 0.25;
+        const kbDist = dmg >= 55 ? 0.72 : (zone === "head" ? 0.36 : 0.25);
         const moved = physics.resolveMove(x, z, x + dirX * kbDist, z + dirZ * kbDist, DOG_RADIUS);
         x = moved.x;
         z = moved.z;
@@ -9565,12 +9872,12 @@ window.TeonDog = (function () {
         fallRow = Math.round(fAng / SECTOR_STEP) % 8;
         syncVisualVisibility();
         if (audio && typeof audio.playDogDeath === "function") audio.playDogDeath(2.0);
-        return { hit: true, id, killed: true, knockedDown: false, hp: 0, state: "dead" };
+        return { hit: true, id, killed: true, knockedDown: false, hp: 0, state: "dead", zone, damage: dmg };
       }
 
       if (state === "growl_intro") state = "chase";
       if (audio && typeof audio.playDogHurt === "function") audio.playDogHurt(2.0);
-      return { hit: true, id, killed: false, knockedDown: false, hp, state };
+      return { hit: true, id, killed: false, knockedDown: false, hp, state, zone, damage: dmg };
     }
 
     function update(dt, playerPos, camera, camBasis, audio, onBite) {
@@ -9657,7 +9964,7 @@ window.TeonDog = (function () {
     function reset() {
       x = startX;
       z = startZ;
-      hp = 5;
+      hp = DOG_MAX_HP;
       state = spawnVisible ? "growl_intro" : "hidden";
       stateTimer = spawnVisible ? 1.5 : 0;
       attackCooldown = 0.4;
@@ -9676,7 +9983,12 @@ window.TeonDog = (function () {
       if (!st) return;
       x = typeof st.x === "number" ? st.x : startX;
       z = typeof st.z === "number" ? st.z : startZ;
-      hp = typeof st.hp === "number" ? st.hp : 5;
+      if (typeof st.hp === "number") {
+        // Migrate legacy Build <=30 dog saves (1..5 HP scale -> 100 HP scale)
+        hp = (st.hp > 0 && st.hp <= 5) ? st.hp * 20 : st.hp;
+      } else {
+        hp = DOG_MAX_HP;
+      }
       state = st.state || (spawnVisible ? "growl_intro" : "hidden");
       fallRow = st.fallRow || 0;
       stateTimer = state === "growl_intro" ? 1.2 : 0;
@@ -9696,6 +10008,7 @@ window.TeonDog = (function () {
       group,
       reveal,
       raycastDog,
+      raycastDog3D,
       damage,
       update,
       reset,
@@ -14047,11 +14360,11 @@ window.TeonRpdHall = (function () {
     const grp = new THREE.Group();
     grp.position.set(0, 0, -2.35);
 
-    // 3-stepped octagonal/circular stone plinth (base r=1.52m, clear of underNorth and reception desk)
+    // 3-stepped octagonal/circular stone plinth (compact r=0.98m so statue clears left stair completely when slid!)
     const steps = [
-      { r: 1.52, h: 0.24, y: 0.12 },
-      { r: 1.28, h: 0.26, y: 0.37 },
-      { r: 1.04, h: 0.26, y: 0.63 },
+      { r: 0.98, h: 0.24, y: 0.12 },
+      { r: 0.84, h: 0.26, y: 0.37 },
+      { r: 0.70, h: 0.26, y: 0.63 },
     ];
     steps.forEach(function (st, idx) {
       const m = new THREE.Mesh(
@@ -14065,11 +14378,11 @@ window.TeonRpdHall = (function () {
     });
 
     // Carved marble pedestal base + die + cap (0.76 -> 1.50m)
-    const pedBase = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.16, 1.14), matStoneDark);
+    const pedBase = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.16, 0.94), matStoneDark);
     pedBase.position.y = 0.84;
-    const pedDie = new THREE.Mesh(new THREE.BoxGeometry(0.90, 0.48, 0.90), matMarble);
+    const pedDie = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.48, 0.78), matMarble);
     pedDie.position.y = 1.16;
-    const pedCap = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.14, 1.08), matMarbleLight);
+    const pedCap = new THREE.Mesh(new THREE.BoxGeometry(0.90, 0.14, 0.90), matMarbleLight);
     pedCap.position.y = 1.46;
     pedDie.castShadow = true;
     grp.add(pedBase, pedDie, pedCap);
@@ -14430,7 +14743,7 @@ window.TeonRpdHall = (function () {
 
     const isDouble = def.id === "torre";
     const w = isDouble ? 1.84 : 1.18;
-    const h = 2.48;
+    const h = def.y === 0 ? 2.18 : 2.48;
 
     // Frame trim
     const frameTop = new THREE.Mesh(new THREE.BoxGeometry(w + 0.34, 0.18, 0.18), isDouble ? matIron : matTrim);
@@ -14474,22 +14787,22 @@ window.TeonRpdHall = (function () {
       padlock.position.set(0, 0.96, 0.135);
       grp.add(lockBar, padlock);
     } else {
-      const panelTop = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.85, 0.03), matTrim);
-      panelTop.position.set(0, 1.72, 0.065);
-      const panelBot = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.78, 0.03), matTrim);
-      panelBot.position.set(0, 0.72, 0.065);
+      const panelTop = new THREE.Mesh(new THREE.BoxGeometry(0.76, h < 2.3 ? 0.76 : 0.85, 0.03), matTrim);
+      panelTop.position.set(0, h < 2.3 ? 1.56 : 1.72, 0.065);
+      const panelBot = new THREE.Mesh(new THREE.BoxGeometry(0.76, h < 2.3 ? 0.70 : 0.78, 0.03), matTrim);
+      panelBot.position.set(0, h < 2.3 ? 0.66 : 0.72, 0.065);
       const handle = new THREE.Mesh(new THREE.SphereGeometry(0.052, 7, 7), matBrass);
-      handle.position.set(0.38, 1.04, 0.10);
+      handle.position.set(0.38, h < 2.3 ? 0.98 : 1.04, 0.10);
       grp.add(panelTop, panelBot, handle);
     }
 
-    // Overhead crisp plaque sign (makeHallDoorSignTexture)
+    // Overhead crisp plaque sign (1F stays strictly below 2F balcony slab y=2.89!)
     const signTex = T.makeHallDoorSignTexture(def.label, Boolean(def.locked));
     const signBoard = new THREE.Mesh(
       new THREE.BoxGeometry(isDouble ? 2.1 : 1.72, 0.44, 0.06),
       new THREE.MeshBasicMaterial({ map: signTex })
     );
-    signBoard.position.set(0, h + 0.44, 0.08);
+    signBoard.position.set(0, h + (def.y === 0 ? 0.36 : 0.44), 0.08);
     grp.add(signBoard);
 
     return grp;
@@ -14575,12 +14888,34 @@ window.TeonRpdHall = (function () {
       roughness: 0.35,
     });
 
-    // 1. Main Ground Checkered Marble Floor
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(HALF_W * 2, MAX_Z - MIN_Z), matFloor);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.set(0, 0, (MIN_Z + MAX_Z) * 0.5);
-    floor.receiveShadow = true;
-    scene.add(floor);
+    // 1. Main Ground Checkered Marble Floor — 4 seamless world-UV tiles with a REAL cutout for secret stairwell!
+    const PIT_HALF_W = 0.86;
+    const PIT_Z_SOUTH = -2.55;
+    const PIT_Z_NORTH = -5.45;
+    function makeFloorTile(x0, x1, z0, z1) {
+      const w = x1 - x0;
+      const d = z1 - z0;
+      const cx = (x0 + x1) * 0.5;
+      const cz = (z0 + z1) * 0.5;
+      const geo = new THREE.PlaneGeometry(w, d);
+      const pos = geo.attributes.position;
+      const uv = geo.attributes.uv;
+      for (let i = 0; i < pos.count; i++) {
+        const wx = cx + pos.getX(i);
+        const wz = cz - pos.getY(i);
+        uv.setXY(i, (wx + HALF_W) / (HALF_W * 2), (MAX_Z - wz) / (MAX_Z - MIN_Z));
+      }
+      uv.needsUpdate = true;
+      const m = new THREE.Mesh(geo, matFloor);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(cx, 0, cz);
+      m.receiveShadow = true;
+      return m;
+    }
+    scene.add(makeFloorTile(-HALF_W, HALF_W, PIT_Z_SOUTH, MAX_Z));
+    scene.add(makeFloorTile(-HALF_W, HALF_W, MIN_Z, PIT_Z_NORTH));
+    scene.add(makeFloorTile(-HALF_W, -PIT_HALF_W, PIT_Z_NORTH, PIT_Z_SOUTH));
+    scene.add(makeFloorTile(PIT_HALF_W, HALF_W, PIT_Z_NORTH, PIT_Z_SOUTH));
 
     // Ornate Persian Rug in front of reception desk (polygonOffset prevents z-fighting)
     const rug = new THREE.Mesh(
@@ -14773,13 +15108,20 @@ window.TeonRpdHall = (function () {
       band.position.set(0, cy, MIN_Z + 0.10);
       wallNorthGroup.add(band);
     });
-    // Under-gallery recessed wainscoting wall (pushed back to z=-4.38 so zero seam flicker with rearDeck/stairs)
-    const underNorth = new THREE.Mesh(new THREE.BoxGeometry(11.4, BALCONY_Y - 0.26, 0.24), matWoodDark);
-    underNorth.position.set(0, (BALCONY_Y - 0.26) * 0.5, -4.38);
-    wallNorthGroup.add(underNorth);
-    const underNorthTrim = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.20, 0.32), matStone);
-    underNorthTrim.position.set(0, BALCONY_Y - 0.36, -4.34);
-    wallNorthGroup.add(underNorthTrim);
+    // Under-gallery recessed wainscoting wall split around secret stairwell opening (x: -0.90..+0.90)
+    const underNorthL = new THREE.Mesh(new THREE.BoxGeometry(4.80, BALCONY_Y - 0.26, 0.24), matWoodDark);
+    underNorthL.position.set(-3.30, (BALCONY_Y - 0.26) * 0.5, -4.38);
+    const underNorthR = new THREE.Mesh(new THREE.BoxGeometry(4.80, BALCONY_Y - 0.26, 0.24), matWoodDark);
+    underNorthR.position.set(3.30, (BALCONY_Y - 0.26) * 0.5, -4.38);
+    const underNorthHeader = new THREE.Mesh(new THREE.BoxGeometry(1.80, (BALCONY_Y - 0.26) - 2.15, 0.24), matWoodDark);
+    underNorthHeader.position.set(0, 2.15 + ((BALCONY_Y - 0.26) - 2.15) * 0.5, -4.38);
+    const underNorthTrimL = new THREE.Mesh(new THREE.BoxGeometry(4.90, 0.20, 0.32), matStone);
+    underNorthTrimL.position.set(-3.35, BALCONY_Y - 0.36, -4.34);
+    const underNorthTrimR = new THREE.Mesh(new THREE.BoxGeometry(4.90, 0.20, 0.32), matStone);
+    underNorthTrimR.position.set(3.35, BALCONY_Y - 0.36, -4.34);
+    const underNorthDoor = new THREE.Mesh(new THREE.BoxGeometry(1.82, 2.16, 0.20), matWoodDark);
+    underNorthDoor.position.set(0, 1.08, -4.44);
+    wallNorthGroup.add(underNorthL, underNorthR, underNorthHeader, underNorthTrimL, underNorthTrimR, underNorthDoor);
 
     // Two tall arched Gothic mullioned windows on rear wall (above balcony)
     [-3.6, 3.6].forEach(function (wx) {
@@ -14982,24 +15324,24 @@ window.TeonRpdHall = (function () {
     // 8. Central Goddess Statue holding stone bowl + Medallion Slot + Crank Hole (slides West to reveal Secret Stair!)
     const statueGrp = buildGoddessStatue(matMarble, matMarbleLight, matStoneDark);
     const medSlot = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.24, 0.24, 0.08, 16),
+      new THREE.CylinderGeometry(0.22, 0.22, 0.08, 16),
       new THREE.MeshStandardMaterial({ color: 0x3b352c, roughness: 0.85, metalness: 0.25 })
     );
     medSlot.rotation.x = Math.PI / 2;
-    medSlot.position.set(0, 1.16, 0.46);
+    medSlot.position.set(0, 1.16, 0.40);
     const medDisc = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.20, 0.20, 0.07, 16),
+      new THREE.CylinderGeometry(0.18, 0.18, 0.07, 16),
       new THREE.MeshStandardMaterial({ color: 0xe6b83a, roughness: 0.28, metalness: 0.85, emissive: 0x805c12, emissiveIntensity: 0.55 })
     );
     medDisc.rotation.x = Math.PI / 2;
-    medDisc.position.set(0, 1.16, 0.49);
+    medDisc.position.set(0, 1.16, 0.43);
     medDisc.visible = false;
 
     const crankHole = new THREE.Mesh(
-      new THREE.BoxGeometry(0.16, 0.16, 0.08),
+      new THREE.BoxGeometry(0.15, 0.15, 0.08),
       new THREE.MeshStandardMaterial({ color: 0x1a1714, roughness: 0.9 })
     );
-    crankHole.position.set(0.24, 0.98, 0.56);
+    crankHole.position.set(0.22, 0.98, 0.41);
     const crankProp = new THREE.Group();
     const crankShaft = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.36), matBrass);
     const crankArm = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.32, 0.05), matBrass);
@@ -15008,37 +15350,62 @@ window.TeonRpdHall = (function () {
     crankGrip.rotation.x = Math.PI / 2;
     crankGrip.position.set(0, 0.26, 0.24);
     crankProp.add(crankShaft, crankArm, crankGrip);
-    crankProp.position.set(0.24, 0.98, 0.62);
+    crankProp.position.set(0.22, 0.98, 0.47);
     crankProp.visible = false;
 
-    // Sliding stone slab under statue covering secret stairwell
-    const secretSlab = new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.14, 3.04), matStoneDark);
-    secretSlab.position.set(0, -0.05, -0.15);
-    statueGrp.add(medSlot, medDisc, crankHole, crankProp, secretSlab);
+    statueGrp.add(medSlot, medDisc, crankHole, crankProp);
     scene.add(statueGrp);
 
-    // 8b. Secret Subterranean 7-Step Stairwell under Statue (x: -1.45..1.45, z: -5.6..-2.8 -> y: -0.14..-0.98)
+    // Flush sliding stone-and-marble cover over the floor cutout (world-UV seamless marble top!)
+    const pitCoverMesh = new THREE.Group();
+    const pitCoverBase = new THREE.Mesh(
+      new THREE.BoxGeometry(PIT_HALF_W * 2 + 0.04, 0.06, (PIT_Z_SOUTH - PIT_Z_NORTH) + 0.04),
+      matStoneDark
+    );
+    pitCoverBase.receiveShadow = true;
+    const pitCoverTop = makeFloorTile(-PIT_HALF_W, PIT_HALF_W, PIT_Z_NORTH, PIT_Z_SOUTH);
+    pitCoverTop.position.set(0, 0.031, 0);
+    pitCoverMesh.add(pitCoverBase, pitCoverTop);
+    pitCoverMesh.position.set(0, -0.032, (PIT_Z_NORTH + PIT_Z_SOUTH) * 0.5);
+    scene.add(pitCoverMesh);
+
+    // 8b. Secret Subterranean 7-Step Stairwell under real floor cutout (x: -0.86..+0.86, z: -5.45..-2.55 -> y: -0.14..-0.98)
     const secretWellGrp = new THREE.Group();
     const wellDarkMat = new THREE.MeshStandardMaterial({ color: 0x1e1d1c, roughness: 0.96, side: THREE.DoubleSide });
-    const wellStepMat = new THREE.MeshStandardMaterial({ color: 0x5c5852, roughness: 0.88 });
-    const wellSideL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.5, 3.1), wellDarkMat);
-    wellSideL.position.set(-1.32, -0.72, -4.2);
+    const wellStepMat = new THREE.MeshStandardMaterial({ color: 0x6b655c, roughness: 0.84 });
+    const wellLen = PIT_Z_SOUTH - PIT_Z_NORTH; // 2.90
+    const wellMidZ = (PIT_Z_NORTH + PIT_Z_SOUTH) * 0.5; // -4.00
+    const wellSideL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.4, wellLen + 0.24), wellDarkMat);
+    wellSideL.position.set(-PIT_HALF_W - 0.07, -0.70, wellMidZ);
     const wellSideR = wellSideL.clone();
-    wellSideR.position.x = 1.32;
-    const wellBack = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.5, 0.18), wellDarkMat);
-    wellBack.position.set(0, -0.72, -5.68);
-    const wellFloor = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 1.2), wellDarkMat);
-    wellFloor.position.set(0, -1.06, -5.15);
-    secretWellGrp.add(wellSideL, wellSideR, wellBack, wellFloor);
+    wellSideR.position.x = PIT_HALF_W + 0.07;
+    const wellBack = new THREE.Mesh(new THREE.BoxGeometry(PIT_HALF_W * 2 + 0.28, 1.4, 0.14), wellDarkMat);
+    wellBack.position.set(0, -0.70, PIT_Z_NORTH - 0.07);
+    const wellFront = new THREE.Mesh(new THREE.BoxGeometry(PIT_HALF_W * 2 + 0.28, 1.4, 0.14), wellDarkMat);
+    wellFront.position.set(0, -0.70, PIT_Z_SOUTH + 0.07);
+    const wellFloor = new THREE.Mesh(new THREE.BoxGeometry(PIT_HALF_W * 2 + 0.12, 0.14, 1.25), wellDarkMat);
+    wellFloor.position.set(0, -1.06, -4.92);
+    // Stone pit curb framing Left/Right/North edges + flush South threshold
+    const curbL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, wellLen + 0.12), matStoneDark);
+    curbL.position.set(-PIT_HALF_W - 0.06, 0.03, wellMidZ);
+    const curbR = curbL.clone();
+    curbR.position.x = PIT_HALF_W + 0.06;
+    const curbN = new THREE.Mesh(new THREE.BoxGeometry(PIT_HALF_W * 2 + 0.24, 0.06, 0.12), matStoneDark);
+    curbN.position.set(0, 0.03, PIT_Z_NORTH - 0.06);
+    const threshS = new THREE.Mesh(new THREE.BoxGeometry(PIT_HALF_W * 2 + 0.16, 0.018, 0.10), matBrass);
+    threshS.position.set(0, 0.009, PIT_Z_SOUTH + 0.02);
+    secretWellGrp.add(wellSideL, wellSideR, wellBack, wellFront, wellFloor, curbL, curbR, curbN, threshS);
     for (let si = 0; si < 7; si++) {
       const stY = -0.14 * (si + 1);
-      const stZ = -2.85 - si * 0.34;
-      const stepMesh = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.16, 0.36), wellStepMat);
+      const stZ = -2.68 - si * 0.34;
+      const stepMesh = new THREE.Mesh(new THREE.BoxGeometry(PIT_HALF_W * 2 - 0.06, 0.16, 0.36), wellStepMat);
       stepMesh.position.set(0, stY - 0.06, stZ);
-      secretWellGrp.add(stepMesh);
+      const nose = new THREE.Mesh(new THREE.BoxGeometry(PIT_HALF_W * 2 - 0.08, 0.02, 0.04), matBrass);
+      nose.position.set(0, stY + 0.015, stZ + 0.16);
+      secretWellGrp.add(stepMesh, nose);
     }
-    const secretLight = new THREE.PointLight(0xffa458, 1.4, 7.0, 1.8);
-    secretLight.position.set(0, -0.15, -4.5);
+    const secretLight = new THREE.PointLight(0xffb268, 1.8, 8.0, 1.6);
+    secretLight.position.set(0, 0.25, -4.15);
     secretWellGrp.add(secretLight);
     secretWellGrp.visible = false;
     scene.add(secretWellGrp);
@@ -15197,11 +15564,11 @@ window.TeonRpdHall = (function () {
     occlusion.registerGroup(balconyWestGroup, "HallBalconyWestArcade", 0.2, 0.18);
     occlusion.registerGroup(balconyEastGroup, "HallBalconyEastArcade", 0.2, 0.18);
 
-    // Dynamic statue collider slides west when secret stair opens!
-    const statueCollider = { type: "aabb", name: "hall_statue_plinth", minX: -1.52, maxX: 1.52, minZ: -3.92, maxZ: -0.78, maxY: 2.05, enabled: true };
+    // Dynamic statue collider slides west (-1.85m max) leaving left staircase (-4.85..-2.85) 100% clear!
+    const statueCollider = { type: "aabb", name: "hall_statue_plinth", minX: -0.98, maxX: 0.98, minZ: -3.33, maxZ: -1.37, maxY: 2.05, enabled: true };
     const northUnderCollider = { type: "aabb", name: "hall_north_under", minX: -8.8, maxX: 8.8, minZ: -7.2, maxZ: -4.22, maxY: 2.05, enabled: true };
-    const northUnderL = { type: "aabb", name: "hall_north_under_l", minX: -8.8, maxX: -1.35, minZ: -7.2, maxZ: -4.22, maxY: 2.05, enabled: false };
-    const northUnderR = { type: "aabb", name: "hall_north_under_r", minX: 1.35, maxX: 8.8, minZ: -7.2, maxZ: -4.22, maxY: 2.05, enabled: false };
+    const northUnderL = { type: "aabb", name: "hall_north_under_l", minX: -8.8, maxX: -0.90, minZ: -7.2, maxZ: -4.22, maxY: 2.05, enabled: false };
+    const northUnderR = { type: "aabb", name: "hall_north_under_r", minX: 0.90, maxX: 8.8, minZ: -7.2, maxZ: -4.22, maxY: 2.05, enabled: false };
 
     // 14. Exact 2.5D Colliders (ground-only maxY: 2.05, balcony-only minY: 2.05, stair flanks all Y)
     const colliders = [
@@ -15261,10 +15628,16 @@ window.TeonRpdHall = (function () {
     let crankSpin = 0.0;
 
     function applyPassageSlide(t) {
-      const slideX = -3.1 * t;
+      const slideX = -1.85 * t;
       statueGrp.position.x = slideX;
-      statueCollider.minX = -1.52 + slideX;
-      statueCollider.maxX = 1.52 + slideX;
+      statueCollider.minX = -0.98 + slideX;
+      statueCollider.maxX = 0.98 + slideX;
+      // Slide marble cover cleanly under West marble floor strip + open rear underNorth panel
+      pitCoverMesh.position.x = slideX;
+      pitCoverMesh.position.y = -0.032 - 0.02 * Math.min(1, t * 4);
+      pitCoverMesh.visible = t < 0.98;
+      underNorthDoor.position.x = slideX;
+      underNorthDoor.visible = t < 0.98;
       const openNow = t >= 0.85;
       secretWellGrp.visible = t > 0.02;
       secretMarker.grp.visible = openNow;
@@ -15311,12 +15684,12 @@ window.TeonRpdHall = (function () {
       if (onLeftStair || onRightStair) {
         return ((1.0 - z) / 5.2) * BALCONY_Y;
       }
-      if (passageSlide >= 0.85 && cy < 1.5 && Math.abs(x) <= 1.25 && z <= -2.7 && z >= -5.6) {
-        const prog = Math.max(0, Math.min(1, (-2.7 - z) / 2.25));
+      if (passageSlide >= 0.85 && cy < 1.5 && Math.abs(x) <= 0.88 && z <= -2.55 && z >= -5.45) {
+        const prog = Math.max(0, Math.min(1, (-2.55 - z) / 2.20));
         return -0.98 * prog;
       }
       if (z < -4.2 && cy >= 2.0) return BALCONY_Y;
-      if (z < -4.2 && !(passageSlide >= 0.85 && Math.abs(x) <= 1.25)) return BALCONY_Y;
+      if (z < -4.2 && !(passageSlide >= 0.85 && Math.abs(x) <= 0.88)) return BALCONY_Y;
       if (Math.abs(x) >= 5.62 && z >= -4.2 && z <= 5.75 && cy >= 2.0) {
         return BALCONY_Y;
       }
@@ -15333,7 +15706,7 @@ window.TeonRpdHall = (function () {
 
     const interactables = {
       exitDoor: { id: "hall_exit", x: 0, z: 7.45, y: 0, radius: 1.55, label: "ESCI · PIAZZA R.P.D." },
-      statue: { id: "hall_statue", x: 0, z: -0.35, y: 0, radius: 1.65, label: "ESAMINA · STATUA" },
+      statue: { id: "hall_statue", x: 0, z: -0.85, y: 0, radius: 1.75, label: "ESAMINA · STATUA" },
       secretStair: { id: "hall_secret_down", x: 0, z: -4.85, y: -0.98, radius: 1.45, label: "SCENDI · SOTTERRANEI" },
       typewriter: { id: "hall_save", x: 1.88, z: 2.75, y: 0, radius: 1.40, label: "SALVA · MACCHINA DA SCRIVERE" },
       ammo: { id: "hall_ammo", x: -1.95, z: 2.75, y: 0, radius: 1.45, label: "RACCOGLI · 9MM (+12)" },
@@ -16983,10 +17356,56 @@ window.TeonTorre = (function () {
     bench.position.set(-2.45, 0.39, -1.65);
     scene.add(bench);
 
-    // Exit door back to R.P.D. Hall 2F Balcony (South-Center)
-    const exitDoor = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.56, 0.16), matWood);
-    exitDoor.position.set(0, 0.28, 3.60);
-    scene.add(exitDoor);
+    // Full-height South exit door back to R.P.D. Hall 2F Balcony (auto-fades from south diorama view!)
+    const wallSouthUpperGroup = new THREE.Group();
+    wallSouthUpperGroup.name = "TorreSouthExitDoor";
+    const doorWoodMat = new THREE.MeshStandardMaterial({ color: 0x3b2214, roughness: 0.68, metalness: 0.08 });
+    const doorTrimMat = new THREE.MeshStandardMaterial({ color: 0x24150d, roughness: 0.78, metalness: 0.08 });
+    const frameTop = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.16, 0.20), matStonePed);
+    frameTop.position.set(0, 2.28, 3.56);
+    const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.22, 0.20), matStonePed);
+    frameL.position.set(-0.68, 1.11, 3.56);
+    const frameR = frameL.clone();
+    frameR.position.x = 0.68;
+    const exitLeaf = new THREE.Mesh(new THREE.BoxGeometry(1.22, 2.20, 0.10), doorWoodMat);
+    exitLeaf.position.set(0, 1.10, 3.56);
+    const exitPanelTop = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.80, 0.03), doorTrimMat);
+    exitPanelTop.position.set(0, 1.58, 3.49);
+    const exitPanelBot = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.72, 0.03), doorTrimMat);
+    exitPanelBot.position.set(0, 0.66, 3.49);
+    const exitKnob = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), matBrass);
+    exitKnob.position.set(-0.40, 1.00, 3.46);
+    const exitSignTex = T.makeHallDoorSignTexture("BALLATOIO R.P.D.", false);
+    const exitSign = new THREE.Mesh(
+      new THREE.BoxGeometry(1.88, 0.40, 0.06),
+      new THREE.MeshBasicMaterial({ map: exitSignTex })
+    );
+    exitSign.rotation.y = Math.PI;
+    exitSign.position.set(0, 2.62, 3.48);
+    wallSouthUpperGroup.add(frameTop, frameL, frameR, exitLeaf, exitPanelTop, exitPanelBot, exitKnob, exitSign);
+
+    // Clone materials for independent smooth cutaway fading
+    const southFadeMatMap = new Map();
+    const southFadeEntries = [];
+    function cloneSouthMat(m) {
+      if (!m) return m;
+      if (southFadeMatMap.has(m)) return southFadeMatMap.get(m);
+      const cl = m.clone();
+      southFadeMatMap.set(m, cl);
+      southFadeEntries.push({
+        mat: cl,
+        origOpacity: cl.opacity !== undefined ? cl.opacity : 1,
+        origTransparent: Boolean(cl.transparent),
+        origDepthWrite: cl.depthWrite !== undefined ? cl.depthWrite : true,
+      });
+      return cl;
+    }
+    wallSouthUpperGroup.traverse(function (obj) {
+      if (!obj.isMesh || !obj.material) return;
+      if (Array.isArray(obj.material)) obj.material = obj.material.map(cloneSouthMat);
+      else obj.material = cloneSouthMat(obj.material);
+    });
+    scene.add(wallSouthUpperGroup);
     const exitMarker = makeFloorMarker(0x70b8ff, 0, 2.85);
     scene.add(exitMarker.grp);
 
@@ -17075,9 +17494,36 @@ window.TeonTorre = (function () {
     }
 
     let lastE = 0;
-    function update(elapsed) {
-      const dt = Math.min(0.08, Math.max(0.001, elapsed - lastE));
+    let southAlpha = 0.0;
+    let southInitDone = false;
+    function applySouthAlpha(a) {
+      wallSouthUpperGroup.visible = a >= 0.03;
+      if (!wallSouthUpperGroup.visible) return;
+      const opaque = a >= 0.98;
+      for (let i = 0; i < southFadeEntries.length; i++) {
+        const e = southFadeEntries[i];
+        const wasT = e.mat.transparent;
+        e.mat.transparent = opaque ? e.origTransparent : true;
+        e.mat.opacity = e.origOpacity * a;
+        e.mat.depthWrite = opaque ? e.origDepthWrite : false;
+        if (e.mat.transparent !== wasT) e.mat.needsUpdate = true;
+      }
+    }
+    function update(elapsed, camera) {
+      const dt = southInitDone ? Math.min(0.08, Math.max(0.001, elapsed - lastE)) : 0;
       lastE = elapsed;
+      if (camera) {
+        const targetSouth = camera.position.z > 3.2 ? 0.0 : 1.0;
+        if (!southInitDone) {
+          southAlpha = targetSouth;
+          southInitDone = true;
+        } else {
+          const damp = 1 - Math.exp(-10.0 * dt);
+          southAlpha += (targetSouth - southAlpha) * damp;
+          if (Math.abs(southAlpha - targetSouth) < 0.01) southAlpha = targetSouth;
+        }
+        applySouthAlpha(southAlpha);
+      }
       decorGears.forEach(function (g) { g.mesh.rotation.x += dt * g.spd; });
       const tgt = passageOpen ? 1 : 0;
       if (Math.abs(slideProg - tgt) > 0.002) {
@@ -18364,6 +18810,22 @@ window.TeonGarageRoad = (function () {
     shutter.position.set(7.72, 1.5, 0);
     wallEGrp.add(shutter);
 
+    // West secret service door back to TORRE (full-height + frame + sign, fades with West wall!)
+    const torreDoorFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(0.24, 2.52, 1.58),
+      new THREE.MeshStandardMaterial({ color: 0x1d232a, roughness: 0.6, metalness: 0.65 })
+    );
+    torreDoorFrame.position.set(-7.78, 1.26, -0.2);
+    const torreDoorLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.35, 1.35), matShutter);
+    torreDoorLeaf.position.set(-7.76, 1.175, -0.2);
+    const torreDoorSign = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.48, 0.40),
+      new THREE.MeshBasicMaterial({ map: T.makeHallDoorSignTexture("TORRE", false) })
+    );
+    torreDoorSign.position.set(-7.66, 2.78, -0.2);
+    torreDoorSign.rotation.y = Math.PI / 2;
+    wallWGrp.add(torreDoorFrame, torreDoorLeaf, torreDoorSign);
+
     // Labeled Tool cabinets, stacked rubber tires, crate & barrel
     const cabFront = new THREE.MeshStandardMaterial({ map: T.makeMetalPanelTexture("ATTREZZI", "#b82820"), roughness: 0.45, metalness: 0.48 });
     const cabSide = new THREE.MeshStandardMaterial({ color: 0x7c1d1a, roughness: 0.55, metalness: 0.4 });
@@ -19051,7 +19513,13 @@ window.TeonZombies = (function () {
   const BITE_COOLDOWN = 1.45;
   const SHOTS_PHASE1 = 4;
   const SHOTS_PHASE2 = 2;
+  const HP_PHASE1 = 100;
+  const HP_PHASE2 = 50;
+  const HP_DOWNED_FINISH = 50;
   const STAGGER_DUR = 0.24;
+  const HEADSHOT_STAGGER_DUR = 0.42;
+  const LEG_SLOW_DUR = 2.2;
+  const LEG_SLOW_MULT = 0.62;
   const GET_UP_DUR = 0.95;
   const FAKE_DEAD_MIN = 6.0;
   const FAKE_DEAD_MAX = 6.5;
@@ -19549,9 +20017,14 @@ window.TeonZombies = (function () {
           fTexInfo,
           state: "idle", // idle | chase | attack_windup | attack_strike | attack_recover | stagger | downed_fake | getting_up | dead
           revived: false,
+          hp: HP_PHASE1,
+          downedHp: HP_DOWNED_FINISH,
+          legSlowTimer: 0,
+          headshotStagger: false,
           shotsLeft: SHOTS_PHASE1,
           stateTimer: 0,
           flashTimer: 0,
+          fFlashTimer: 0,
           biteCooldown: 0.4,
           groanTimer: 2.2 + (idx % 5) * 1.4,
           walkPhase: Math.random(),
@@ -19708,35 +20181,155 @@ window.TeonZombies = (function () {
       return bestHit;
     }
 
-    function damageZombie(z, hitX, hitZ, dirX, dirZ, audio, wallRes, damageAmount, knockbackDist) {
-      if (!z || z.hidden || z.state === "downed_fake" || z.state === "dead") {
+    function raycastZombies3D(ox, oy, oz, dx, dy, dz, maxDist) {
+      const len = Math.hypot(dx, dy, dz);
+      if (len < 1e-6) return null;
+      const ndx = dx / len;
+      const ndy = dy / len;
+      const ndz = dz / len;
+      const hLen = Math.hypot(ndx, ndz);
+      let bestDist = maxDist;
+      let bestHit = null;
+
+      for (let i = 0; i < zombies.length; i++) {
+        const z = zombies[i];
+        if (z.hidden || z.state === "dead") continue;
+        const by = z.group.position.y;
+
+        if (z.state === "downed_fake") {
+          // Only hittable when aiming downward at the lying body
+          if (ndy >= -0.04) continue;
+          const targetY = by + 0.14;
+          const t = (targetY - oy) / ndy;
+          if (t <= 0 || t >= bestDist) continue;
+          const hx = ox + ndx * t;
+          const hz = oz + ndz * t;
+          if (Math.hypot(hx - z.x, hz - z.z) <= 0.72 * z.scale * z.variantScaleMult) {
+            bestDist = t;
+            bestHit = {
+              zombie: z,
+              dist: t,
+              x: hx,
+              y: targetY,
+              z: hz,
+              nx: 0,
+              ny: 1,
+              nz: 0,
+              zone: "downed",
+            };
+          }
+          continue;
+        }
+
+        const totalH = 1.84 * z.scale * z.variantScaleMult;
+        let t = -1;
+        if (hLen > 1e-5) {
+          const hdx = ndx / hLen;
+          const hdz = ndz / hLen;
+          const fx = ox - z.x;
+          const fz = oz - z.z;
+          const b = fx * hdx + fz * hdz;
+          const c = fx * fx + fz * fz - HIT_RADIUS * HIT_RADIUS;
+          if (c > 0 && b > 0) continue;
+          const disc = b * b - c;
+          if (disc < 0) continue;
+          const s = Math.max(0, -b - Math.sqrt(disc));
+          t = s / hLen;
+        } else {
+          // Looking almost straight up/down: check cylinder radial overlap
+          if (Math.hypot(ox - z.x, oz - z.z) > HIT_RADIUS) continue;
+          if (ndy < 0 && oy >= by + totalH) t = (oy - (by + totalH)) / (-ndy);
+          else if (ndy > 0 && oy <= by) t = (by - oy) / ndy;
+          else t = 0;
+        }
+
+        if (t < 0 || t >= bestDist) continue;
+        const hitY = oy + ndy * t;
+        const relY = hitY - by;
+        if (relY < -0.02 || relY > totalH * 1.03) continue;
+
+        const hRatio = relY / totalH;
+        const zone = hRatio >= 0.67 ? "head" : hRatio >= 0.35 ? "torso" : "legs";
+        bestDist = t;
+        bestHit = {
+          zombie: z,
+          dist: t,
+          x: ox + ndx * t,
+          y: hitY,
+          z: oz + ndz * t,
+          nx: hLen > 1e-5 ? -ndx / hLen : 0,
+          nz: hLen > 1e-5 ? -ndz / hLen : 1,
+          zone,
+        };
+      }
+      return bestHit;
+    }
+
+    function damageZombie(z, hitX, hitZ, dirX, dirZ, audio, wallRes, damageAmount, knockbackDist, hitOpts) {
+      if (!z || z.hidden || z.state === "dead") {
         return { hit: false };
       }
-      const dmg = Math.max(1, Math.round(damageAmount || 1));
-      const heavy = dmg >= 2;
-      const isMagnum = dmg >= 50;
+      const zone = (hitOpts && hitOpts.zone) || "torso";
+      const isHead = zone === "head";
+      const isLegs = zone === "legs";
+      const isDowned = zone === "downed";
+      const dmg = Math.max(1, Math.round(damageAmount || 25));
+      const isMagnum = Boolean((hitOpts && hitOpts.isMagnum) || dmg >= 150);
+      const heavy = dmg >= 55 || isHead;
       const by = z.group.position.y;
+
+      // Finishing shot on a downed fake-dead zombie
+      if (z.state === "downed_fake") {
+        if (!isDowned) return { hit: false };
+        z.downedHp = Math.max(0, z.downedHp - dmg);
+        z.fFlashTimer = 0.14;
+        z.fMat.emissive.setHex(0xff3030);
+        z.fMat.emissiveIntensity = 0.85;
+        const dy = (hitOpts && typeof hitOpts.hitY === "number") ? hitOpts.hitY : by + 0.18;
+        spawnBloodBurst(hitX, dy, hitZ, dirX, dirZ, z.downedHp <= 0 ? 28 : 16);
+        spawnBloodMist(hitX, dy + 0.06, hitZ, dirX, dirZ, z.downedHp <= 0 ? 5 : 2);
+        spawnBloodPool(z.x, z.z, 0.72, z.downedHp <= 0 ? 2.35 : 1.75);
+        if (z.downedHp <= 0) {
+          z.state = "dead";
+          z.revived = true;
+          z.hp = 0;
+          z.shotsLeft = 0;
+          z.stateTimer = 0;
+          if (audio) {
+            if (typeof audio.playZombieDeath === "function") audio.playZombieDeath(2.0);
+            else audio.playZombieDown();
+          }
+          return { hit: true, id: z.id, state: "dead", hp: 0, shotsLeft: 0, knockedDown: false, killed: true, damage: dmg, zone: "downed" };
+        }
+        return { hit: true, id: z.id, state: "downed_fake", hp: z.downedHp, shotsLeft: Math.ceil(z.downedHp / 25), knockedDown: false, killed: false, damage: dmg, zone: "downed" };
+      }
+
       z.strikeApplied = false;
-      z.flashTimer = 0.14;
-      z.mat.emissive.setHex(0xff3030);
-      z.mat.emissiveIntensity = 0.72;
+      z.flashTimer = isHead ? 0.18 : 0.14;
+      z.mat.emissive.setHex(isHead ? 0xff2424 : 0xff3030);
+      z.mat.emissiveIntensity = isHead ? 0.92 : 0.72;
 
       if (isMagnum) {
         // Magnum kills permanently with ZERO get-up
         z.revived = true;
-        z.shotsLeft = 0;
+        z.hp = 0;
       } else {
-        z.shotsLeft = Math.max(0, z.shotsLeft - dmg);
+        z.hp = Math.max(0, z.hp - dmg);
       }
-      const isLethal = z.shotsLeft <= 0;
+      z.shotsLeft = Math.ceil(z.hp / 25);
+      if (isLegs && z.hp > 0) {
+        z.legSlowTimer = LEG_SLOW_DUR;
+      }
+      const isLethal = z.hp <= 0;
 
-      // Knockback respecting walls/obstacles
-      if (knockbackDist && knockbackDist > 0 && physics && typeof physics.resolveMove === "function") {
+      // Knockback respecting walls/obstacles (extra snap on non-lethal headshot)
+      const kbAmt = (!isLethal && isHead) ? Math.max(knockbackDist || 0, 0.22) : (knockbackDist || 0);
+      if (kbAmt > 0 && physics && typeof physics.resolveMove === "function") {
         const kb = physics.resolveMove(
           z.x,
           z.z,
-          z.x + dirX * knockbackDist,
-          z.z + dirZ * knockbackDist,
+          z.x + dirX * kbAmt,
+          z.z + dirZ * kbAmt,
           ZOMBIE_RADIUS,
           by
         );
@@ -19748,59 +20341,65 @@ window.TeonZombies = (function () {
         z.group.position.set(z.x, ny, z.z);
       }
 
-      const burstCount = isLethal ? (heavy ? 36 : 24) : (heavy ? 24 : 14);
-      const mistCount = isLethal ? (heavy ? 6 : 4) : (heavy ? 4 : 2);
-      spawnBloodBurst(hitX, by + 1.15, hitZ, dirX, dirZ, burstCount);
-      spawnBloodMist(hitX, by + 1.12, hitZ, dirX, dirZ, mistCount);
+      const impactY = (hitOpts && typeof hitOpts.hitY === "number")
+        ? hitOpts.hitY
+        : by + (isHead ? 1.56 : isLegs ? 0.42 : 1.12);
+      const burstCount = isHead ? (isLethal ? 42 : 28) : isLethal ? (heavy ? 36 : 24) : (heavy ? 24 : 14);
+      const mistCount = isHead ? (isLethal ? 7 : 5) : isLethal ? (heavy ? 6 : 4) : (heavy ? 4 : 2);
+      spawnBloodBurst(hitX, impactY, hitZ, dirX, dirZ, burstCount);
+      spawnBloodMist(hitX, impactY, hitZ, dirX, dirZ, mistCount);
 
       if (wallRes && wallRes.hit) {
         const wDist = Math.hypot(wallRes.x - hitX, wallRes.z - hitZ);
-        if (wDist <= (heavy ? 4.2 : 3.4)) {
+        if (wDist <= (heavy ? 4.4 : 3.4)) {
           spawnWallBloodSplatter(
             wallRes.x,
-            by + 0.92 + Math.random() * 0.42,
+            isHead ? impactY + (Math.random() - 0.3) * 0.28 : (by + 0.92 + Math.random() * 0.42),
             wallRes.z,
             wallRes.nx,
             wallRes.nz,
-            isLethal ? (heavy ? 1.65 : 1.38) : (heavy ? 1.25 : 0.92)
+            isHead ? (isLethal ? 1.85 : 1.45) : (isLethal ? (heavy ? 1.65 : 1.38) : (heavy ? 1.25 : 0.92))
           );
         }
       }
 
       if (isLethal) {
-        if (!z.revived) {
-          // Fake-dead knockdown (6.0-6.5s)
+        if (!z.revived && !isHead && !isMagnum) {
+          // Body/legs lethal on Phase 1 -> Fake-dead knockdown (6.0-6.5s)
           z.state = "downed_fake";
+          z.downedHp = HP_DOWNED_FINISH;
           z.stateTimer = FAKE_DEAD_MIN + Math.random() * (FAKE_DEAD_MAX - FAKE_DEAD_MIN);
           showFallen(z, dirX, dirZ);
           spawnBloodPool(z.x, z.z, heavy ? 0.88 : 0.72, heavy ? 1.8 : 1.48);
           spawnBloodPool(z.x + dirX * 0.55, z.z + dirZ * 0.55, 0.34, 0.62);
           if (audio) audio.playZombieDown();
-          return { hit: true, id: z.id, state: z.state, shotsLeft: 0, knockedDown: true, killed: false, damage: dmg };
+          return { hit: true, id: z.id, state: z.state, hp: 0, shotsLeft: 0, knockedDown: true, killed: false, damage: dmg, zone };
         } else {
-          // PERMANENT kill
+          // Headshot / Magnum / Phase-2 -> PERMANENT kill
+          z.revived = true;
           z.state = "dead";
           z.stateTimer = 0;
           showFallen(z, dirX, dirZ);
-          spawnBloodPool(z.x, z.z, heavy ? 1.12 : 0.96, heavy ? 2.4 : 2.15);
+          spawnBloodPool(z.x, z.z, isHead ? 1.22 : (heavy ? 1.12 : 0.96), isHead ? 2.6 : (heavy ? 2.4 : 2.15));
           for (let s = 0; s < (heavy ? 4 : 3); s++) {
             const ang = Math.atan2(dirZ, dirX) + (Math.random() - 0.5) * 1.8;
             const sd = 0.55 + Math.random() * 0.65;
             spawnBloodPool(z.x + Math.cos(ang) * sd, z.z + Math.sin(ang) * sd, 0.32, 0.68);
           }
-          spawnBloodBurst(z.x, by + 0.85, z.z, dirX, dirZ, heavy ? 26 : 18);
+          spawnBloodBurst(z.x, impactY * 0.75 + by * 0.25, z.z, dirX, dirZ, isHead ? 32 : (heavy ? 26 : 18));
           if (audio) {
             if (typeof audio.playZombieDeath === "function") audio.playZombieDeath(2.0);
             else audio.playZombieDown();
           }
-          return { hit: true, id: z.id, state: z.state, shotsLeft: 0, knockedDown: false, killed: true, damage: dmg };
+          return { hit: true, id: z.id, state: z.state, hp: 0, shotsLeft: 0, knockedDown: false, killed: true, damage: dmg, zone };
         }
       }
 
       spawnBloodPool(z.x + dirX * (0.28 + Math.random() * 0.32), z.z + dirZ * (0.28 + Math.random() * 0.32), heavy ? 0.5 : 0.38, heavy ? 0.78 : 0.60);
       z.state = "stagger";
-      z.stateTimer = STAGGER_DUR;
-      return { hit: true, id: z.id, state: z.state, shotsLeft: z.shotsLeft, knockedDown: false, killed: false, damage: dmg };
+      z.headshotStagger = isHead;
+      z.stateTimer = isHead ? HEADSHOT_STAGGER_DUR : STAGGER_DUR;
+      return { hit: true, id: z.id, state: z.state, hp: z.hp, shotsLeft: z.shotsLeft, knockedDown: false, killed: false, damage: dmg, zone };
     }
 
     function moveWithSteering(z, goalX, goalZ, dt, physicsObj) {
@@ -19832,7 +20431,8 @@ window.TeonZombies = (function () {
       const ndx = bLen > 1e-4 ? baseDirX / bLen : dx / dist;
       const ndz = bLen > 1e-4 ? baseDirZ / bLen : dz / dist;
 
-      const stepDist = z.baseSpeed * dt;
+      const speedMult = z.legSlowTimer > 0 ? LEG_SLOW_MULT : 1.0;
+      const stepDist = z.baseSpeed * speedMult * dt;
       const direct = p.resolveMove(z.x, z.z, z.x + ndx * stepDist, z.z + ndz * stepDist, ZOMBIE_RADIUS);
       const directMove = Math.hypot(direct.x - z.x, direct.z - z.z);
 
@@ -19883,11 +20483,19 @@ window.TeonZombies = (function () {
         if (z.hidden) continue;
 
         if (z.biteCooldown > 0) z.biteCooldown = Math.max(0, z.biteCooldown - dt);
+        if (z.legSlowTimer > 0) z.legSlowTimer = Math.max(0, z.legSlowTimer - dt);
         if (z.flashTimer > 0) {
           z.flashTimer = Math.max(0, z.flashTimer - dt);
           if (z.flashTimer <= 0) {
             z.mat.emissive.setHex(0x9fb0a2);
             z.mat.emissiveIntensity = 0.18;
+          }
+        }
+        if (z.fFlashTimer > 0) {
+          z.fFlashTimer = Math.max(0, z.fFlashTimer - dt);
+          if (z.fFlashTimer <= 0) {
+            z.fMat.emissive.setHex(0x887070);
+            z.fMat.emissiveIntensity = 0.14;
           }
         }
 
@@ -20000,8 +20608,10 @@ window.TeonZombies = (function () {
         } else if (z.state === "stagger") {
           showStanding(z);
           z.stateTimer -= dt;
-          z.plane.scale.set(1.06, 0.93, 1);
+          if (z.headshotStagger) z.plane.scale.set(1.10, 0.87, 1);
+          else z.plane.scale.set(1.06, 0.93, 1);
           if (z.stateTimer <= 0) {
+            z.headshotStagger = false;
             z.plane.scale.set(1, 1, 1);
             z.state = "chase";
           }
@@ -20012,6 +20622,7 @@ window.TeonZombies = (function () {
             z.state = "getting_up";
             z.stateTimer = GET_UP_DUR;
             z.revived = true;
+            z.hp = HP_PHASE2;
             z.shotsLeft = SHOTS_PHASE2;
             showStanding(z);
             if (audio && dist < 15.0) audio.playZombieGroan(true, dist);
@@ -20166,9 +20777,16 @@ window.TeonZombies = (function () {
         z.lastValidZ = safe.z;
         z.state = "idle";
         z.revived = false;
+        z.hp = HP_PHASE1;
+        z.downedHp = HP_DOWNED_FINISH;
+        z.legSlowTimer = 0;
+        z.headshotStagger = false;
         z.shotsLeft = SHOTS_PHASE1;
         z.stateTimer = 0;
         z.flashTimer = 0;
+        z.fFlashTimer = 0;
+        z.fMat.emissive.setHex(0x887070);
+        z.fMat.emissiveIntensity = 0.14;
         z.strikeApplied = false;
         z.biteCooldown = 0.4;
         z.walkPhase = Math.random();
@@ -20193,6 +20811,9 @@ window.TeonZombies = (function () {
           z: Number(z.z.toFixed(3)),
           state: z.state,
           revived: z.revived,
+          hp: z.hp,
+          downedHp: z.downedHp,
+          legSlowTimer: Number(z.legSlowTimer.toFixed(2)),
           shotsLeft: z.shotsLeft,
           fallDirX: Number(z.fallDirX.toFixed(3)),
           fallDirZ: Number(z.fallDirZ.toFixed(3)),
@@ -20224,7 +20845,13 @@ window.TeonZombies = (function () {
         }
         z.state = s.state || "idle";
         z.revived = Boolean(s.revived);
-        z.shotsLeft = typeof s.shotsLeft === "number" ? s.shotsLeft : SHOTS_PHASE1;
+        z.hp = typeof s.hp === "number"
+          ? s.hp
+          : (typeof s.shotsLeft === "number" ? s.shotsLeft * 25 : (z.revived ? HP_PHASE2 : HP_PHASE1));
+        z.downedHp = typeof s.downedHp === "number" ? s.downedHp : HP_DOWNED_FINISH;
+        z.legSlowTimer = typeof s.legSlowTimer === "number" ? s.legSlowTimer : 0;
+        z.headshotStagger = false;
+        z.shotsLeft = Math.ceil(z.hp / 25);
         z.fallDirX = typeof s.fallDirX === "number" ? s.fallDirX : 0;
         z.fallDirZ = typeof s.fallDirZ === "number" ? s.fallDirZ : 1;
         z.fallRow = typeof s.fallRow === "number" ? s.fallRow : 0;
@@ -20302,6 +20929,8 @@ window.TeonZombies = (function () {
           z: Number(z.z.toFixed(2)),
           state: z.state,
           revived: z.revived,
+          hp: z.hp,
+          downedHp: z.downedHp,
           shotsLeft: z.shotsLeft,
         };
       });
@@ -20323,6 +20952,7 @@ window.TeonZombies = (function () {
         if (Math.hypot(carX - z.x, carZ - z.z) <= hitR) {
           z.state = "dead";
           z.revived = true;
+          z.hp = 0;
           z.shotsLeft = 0;
           z.stateTimer = 0;
           z.strikeApplied = false;
@@ -20345,6 +20975,7 @@ window.TeonZombies = (function () {
     return {
       update,
       raycastZombies,
+      raycastZombies3D,
       damageZombie,
       roadkillNear,
       spawnPlayerBlood,
@@ -21497,7 +22128,7 @@ window.TeonSaveMenu = (function () {
   const SAVE_KEY = "resident-teon-save-v1";
   const LEGACY_SAVE_KEY = "teon-save-v1";
   const SETTINGS_KEY = "resident-teon-settings-v1";
-  const TEON_BUILD = 29;
+  const TEON_BUILD = 31;
 
   const DEFAULT_SETTINGS = { muted: false, volume: 100, fpSens: 1.0 };
 
@@ -23257,7 +23888,10 @@ window.TeonTacticalMap = (function () {
   let fpSensitivity = 1.0;
   let wasFirstPersonBeforeCar = false;
   let fireTouchId = null;
+  let fire3pTouchId = null;
   let fireTouchLastX = 0;
+  let fireTouchLastY = 0;
+  let lastFireTouchTs = 0;
 
   function syncAimUi(active, is3pMode) {
     if (!btnAim) return;
@@ -23269,6 +23903,7 @@ window.TeonTacticalMap = (function () {
 
   function clearFireTouchHold() {
     fireTouchId = null;
+    fire3pTouchId = null;
     fpHoldAiming = false;
     if (btnFire) btnFire.classList.remove("is-holding");
   }
@@ -23371,6 +24006,7 @@ window.TeonTacticalMap = (function () {
     onReload: function () { if (canOnFootInput()) { weapon.reload(audio); updateAmmoHud(); } },
     onTogglePov: togglePov,
     isFirstPerson: function () { return camRig.isFirstPerson(); },
+    isIgnoredTouchId: function (id) { return (fireTouchId !== null && id === fireTouchId) || (fire3pTouchId !== null && id === fire3pTouchId); },
     canPointerLock: function () { return camRig.isFirstPerson() && canOnFootInput(); },
     getFpSensitivity: function () { return fpSensitivity; },
     onFpAdsChange: function (active) {
@@ -24287,7 +24923,10 @@ window.TeonTacticalMap = (function () {
       state.faceZ = f.z;
     }
     player.setFacing(state.faceX, state.faceZ);
-    const res = weapon.fire(player, currentPhysics, audio, currentZombies, dogsList, { isFirstPerson: isFpFire });
+    const res = weapon.fire(player, currentPhysics, audio, currentZombies, dogsList, {
+      isFirstPerson: isFpFire,
+      aimRay3D: isFpFire ? camRig.getAimRay3D() : null,
+    });
     if (res && res.fired) {
       if (isFpFire) fpWeapon.triggerShot(res.weapon);
       camShake = Math.max(camShake, res.weapon === "magnum" ? 0.35 : res.weapon === "shotgun" ? 0.24 : 0.08);
@@ -24905,12 +25544,42 @@ window.TeonTacticalMap = (function () {
   const driveInput = { left: false, right: false, gas: false, brake: false };
   function bindHold(btn, key) {
     if (!btn) return;
-    const on = function (e) { e.preventDefault(); audio.unlock(); driveInput[key] = true; };
-    const off = function (e) { e.preventDefault(); driveInput[key] = false; };
+    let activePtrId = null;
+    const on = function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      audio.unlock();
+      activePtrId = e.pointerId !== undefined ? e.pointerId : "m";
+      if (btn.setPointerCapture && e.pointerId !== undefined) {
+        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      driveInput[key] = true;
+    };
+    const off = function (e) {
+      if (activePtrId !== null && e && e.pointerId !== undefined && activePtrId !== "m" && e.pointerId !== activePtrId) return;
+      if (e) e.preventDefault();
+      activePtrId = null;
+      driveInput[key] = false;
+    };
     btn.addEventListener("pointerdown", on);
     btn.addEventListener("pointerup", off);
     btn.addEventListener("pointercancel", off);
-    btn.addEventListener("pointerleave", off);
+    btn.addEventListener("lostpointercapture", off);
+  }
+  function bindInstantTouchClick(el, handler) {
+    if (!el) return;
+    let lastTouchTs = 0;
+    el.addEventListener("touchstart", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      lastTouchTs = performance.now();
+      audio.unlock();
+      handler(e);
+    }, { passive: false });
+    el.addEventListener("click", function (e) {
+      if (performance.now() - lastTouchTs < 450) return;
+      handler(e);
+    });
   }
   bindHold(btnSteerL, "left");
   bindHold(btnSteerR, "right");
@@ -24990,20 +25659,39 @@ window.TeonTacticalMap = (function () {
   btnCamera.addEventListener("click", function () { if (!camRig.isFirstPerson()) camRig.resetOrbit(false); });
   if (btnPause) btnPause.addEventListener("click", togglePauseMenu);
   btnFullscreen.addEventListener("click", function () { toggleFullscreen(btnFullscreen); });
-  btnAim.addEventListener("click", toggleAim);
+  bindInstantTouchClick(btnAim, toggleAim);
 
-  // Build 26: CoD Mobile style hold-drag-release fire button on touch in 1P (3P keeps tap-to-fire)
+  // Build 26/30: instant multitouch fire in 3P (works simultaneously with joystick & orbit)
+  // and CoD Mobile style hold-drag-release fire button on touch in 1P.
   btnFire.addEventListener("touchstart", function (e) {
-    if (!camRig.isFirstPerson() || !canOnFootInput()) return;
-    if (fireTouchId !== null) return;
+    if (!canOnFootInput()) return;
+    const alive = new Set();
+    if (e.touches) {
+      for (let i = 0; i < e.touches.length; i++) alive.add(e.touches[i].identifier);
+    }
+    if (fireTouchId !== null && !alive.has(fireTouchId)) clearFireTouchHold();
+    if (fire3pTouchId !== null && !alive.has(fire3pTouchId)) {
+      fire3pTouchId = null;
+      btnFire.classList.remove("is-holding");
+    }
     const t = e.changedTouches[0];
     if (!t) return;
-    fireTouchId = t.identifier;
-    fireTouchLastX = t.clientX;
-    fpHoldAiming = true;
-    btnFire.classList.add("is-holding");
+    lastFireTouchTs = performance.now();
+    audio.unlock();
     e.preventDefault();
     e.stopPropagation();
+    if (!camRig.isFirstPerson()) {
+      fire3pTouchId = t.identifier;
+      btnFire.classList.add("is-holding");
+      doFire();
+      return;
+    }
+    if (fireTouchId !== null) return;
+    fireTouchId = t.identifier;
+    fireTouchLastX = t.clientX;
+    fireTouchLastY = t.clientY;
+    fpHoldAiming = true;
+    btnFire.classList.add("is-holding");
   }, { passive: false });
   window.addEventListener("touchmove", function (e) {
     if (fireTouchId === null) return;
@@ -25011,9 +25699,11 @@ window.TeonTacticalMap = (function () {
       const t = e.changedTouches[i];
       if (t.identifier === fireTouchId) {
         const dx = t.clientX - fireTouchLastX;
+        const dy = t.clientY - fireTouchLastY;
         fireTouchLastX = t.clientX;
+        fireTouchLastY = t.clientY;
         if (camRig.isFirstPerson() && canOnFootInput()) {
-          camRig.orbitBy(-dx * 0.0068 * fpSensitivity, 0);
+          camRig.orbitBy(-dx * 0.0068 * fpSensitivity, -dy * 0.0056 * fpSensitivity);
         }
         e.preventDefault();
         break;
@@ -25021,22 +25711,44 @@ window.TeonTacticalMap = (function () {
     }
   }, { passive: false });
   function endFireTouch(e, cancelled) {
-    if (fireTouchId === null) return;
-    for (let i = 0; i < e.changedTouches.length; i++) {
-      if (e.changedTouches[i].identifier === fireTouchId) {
-        clearFireTouchHold();
-        if (!cancelled && camRig.isFirstPerson() && canOnFootInput()) doFire();
-        break;
+    if (fire3pTouchId !== null) {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === fire3pTouchId) {
+          fire3pTouchId = null;
+          btnFire.classList.remove("is-holding");
+          break;
+        }
+      }
+    }
+    if (fireTouchId !== null) {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === fireTouchId) {
+          clearFireTouchHold();
+          if (!cancelled && camRig.isFirstPerson() && canOnFootInput()) doFire();
+          break;
+        }
+      }
+    }
+    if (e.touches) {
+      const alive = new Set();
+      for (let i = 0; i < e.touches.length; i++) alive.add(e.touches[i].identifier);
+      if (fireTouchId !== null && !alive.has(fireTouchId)) clearFireTouchHold();
+      if (fire3pTouchId !== null && !alive.has(fire3pTouchId)) {
+        fire3pTouchId = null;
+        btnFire.classList.remove("is-holding");
       }
     }
   }
   window.addEventListener("touchend", function (e) { endFireTouch(e, false); }, { passive: true });
   window.addEventListener("touchcancel", function (e) { endFireTouch(e, true); }, { passive: true });
   window.addEventListener("blur", clearFireTouchHold);
-  btnFire.addEventListener("click", doFire);
-  btnReload.addEventListener("click", function () { weapon.reload(audio); updateAmmoHud(); });
-  btnWeapon.addEventListener("click", function () { weapon.cycleWeapon(); if (audio) audio.playWeaponSwitch(); player.setWeaponPose(weapon.getState().activeWeapon); updateAmmoHud(); });
-  btnAction.addEventListener("click", function () {
+  btnFire.addEventListener("click", function () {
+    if (performance.now() - lastFireTouchTs < 450) return;
+    doFire();
+  });
+  bindInstantTouchClick(btnReload, function () { weapon.reload(audio); updateAmmoHud(); });
+  bindInstantTouchClick(btnWeapon, function () { weapon.cycleWeapon(); if (audio) audio.playWeaponSwitch(); player.setWeaponPose(weapon.getState().activeWeapon); updateAmmoHud(); });
+  bindInstantTouchClick(btnAction, function () {
     const act = findBestAction();
     if (act && act.fn) act.fn();
   });
@@ -25356,7 +26068,7 @@ window.TeonTacticalMap = (function () {
       rpdHallWorld.update(elapsed, camRig.camera, { x: state.x, z: state.z });
       if (occAllowed && rpdHallWorld.occlusion && rpdHallWorld.occlusion.update) rpdHallWorld.occlusion.update(camRig.camera, { x: state.x, y: state.y, z: state.z }, dt);
     } else if (currentArea === "room_torre") {
-      torreWorld.update(elapsed);
+      torreWorld.update(elapsed, camRig.camera);
       if (occAllowed && torreWorld.occlusion && torreWorld.occlusion.update) torreWorld.occlusion.update(camRig.camera, { x: state.x, y: state.y, z: state.z }, dt);
     } else if (currentArea === "basement") {
       basementWorld.update(elapsed);
